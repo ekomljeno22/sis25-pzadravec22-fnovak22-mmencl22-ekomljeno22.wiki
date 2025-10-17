@@ -33,8 +33,6 @@ Ova stranica služi kao centralni vodič kroz sve teorijske i praktične aspekte
 10. [Budućnost i nadogradnje](Buducnost)  
     Novi trendovi i tehnologije: BIMI (logotip brenda u inboxu), ARC (Authenticated Received Chain), AI detekcija i automatizirana konfiguracija.
 
----
-
 ## PRAKTIČNI DIO
 
 11. [Postavljanje e-mail okruženja](Postavljanje-okruzenja)  
