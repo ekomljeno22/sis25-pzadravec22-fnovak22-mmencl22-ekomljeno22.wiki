@@ -35,6 +35,8 @@ Ova stranica služi kao centralni vodič kroz sve teorijske i praktične aspekte
 
 ---
 
+## PRAKTIČNI DIO
+
 11. [Postavljanje e-mail okruženja](Postavljanje-okruzenja)  
     Konfiguracija mail servera (Postfix/Dovecot), DNS zapisa i virtualiziranog okruženja (VM).
 
