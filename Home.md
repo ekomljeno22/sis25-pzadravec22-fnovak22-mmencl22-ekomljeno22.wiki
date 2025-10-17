@@ -1,6 +1,8 @@
 Dobrodošli u wiki dokumentaciju projekta o implementaciji i analizi DMARC-a, SPF-a i DKIM-a.  
 Ova stranica služi kao centralni vodič kroz sve teorijske i praktične aspekte projekta.
 
+## TEORIJSKI DIO
+
 1. [Uvod u problem](Uvod-u-problem)  
    Objašnjenje uloge e-maila u komunikaciji, sigurnosnih nedostataka protokola i razloga zašto su spoofing i phishing kritični problemi.
 
@@ -8,7 +10,7 @@ Ova stranica služi kao centralni vodič kroz sve teorijske i praktične aspekte
    Pregled evolucije sigurnosnih mehanizama: od ranih pokušaja filtriranja do pojave SPF-a, DKIM-a i DMARC-a kao standarda.
 
 3. [SPF (Sender Policy Framework)](SPF)  
-   Način rada SPF-a (DNS provjera IP adrese), prednosti, te ograničenja poput problema s prosljeđivanjem (forwarding).
+   Način rada SPF-a (DNS provjera IP adrese), prednosti i ograničenja poput problema s forwardingom.
 
 4. [DKIM (DomainKeys Identified Mail)](DKIM)  
    Digitalno potpisivanje poruka kriptografijom, uloga javnog i privatnog ključa te nedostaci (npr. ne provjerava vidljivo “From” polje).
@@ -17,10 +19,10 @@ Ova stranica služi kao centralni vodič kroz sve teorijske i praktične aspekte
    Povezivanje SPF-a i DKIM-a kroz alignment, definiranje politika (none, quarantine, reject) i analiza izvještaja (aggregate, forensic).
 
 6. [Zašto je DMARC važan](Zasto-je-DMARC-vazan)  
-   Zaštita domene, smanjenje phishinga i spoofinga, jačanje reputacije te široko usvajanje od strane velikih pružatelja usluga (Google, Microsoft, itd.).
+   Zaštita domene, smanjenje phishinga i spoofinga, jačanje reputacije te široko usvajanje od strane velikih pružatelja usluga.
 
 7. [Tehnički izazovi i ograničenja](Tehnicki-izazovi)  
-   Najčešći problemi: forwarding i mailing liste, kompleksni DNS zapisi, lažno pozitivni slučajevi i potreba za stalnim nadzorom.
+   Najčešći problemi: forwarding, mailing liste, kompleksni DNS zapisi, lažno pozitivni slučajevi i potreba za stalnim nadzorom.
 
 8. [Usporedba s drugim sigurnosnim mjerama](Usporedba-s-mjerama)  
    Zašto kombinacija SPF + DKIM + DMARC pruža bolju zaštitu od pojedinačnih protokola ili samih antispam filtera.
@@ -31,5 +33,28 @@ Ova stranica služi kao centralni vodič kroz sve teorijske i praktične aspekte
 10. [Budućnost i nadogradnje](Buducnost)  
     Novi trendovi i tehnologije: BIMI (logotip brenda u inboxu), ARC (Authenticated Received Chain), AI detekcija i automatizirana konfiguracija.
 
-11. [Zaključak](Zakljucak)  
-    Sažetak ključnih spoznaja te naglasak na važnosti DMARC-a u modernoj e-mail sigurnosti.
+---
+
+11. [Postavljanje e-mail okruženja](Postavljanje-okruzenja)  
+    Konfiguracija mail servera (Postfix/Dovecot), DNS zapisa i virtualiziranog okruženja (VM).
+
+12. [Implementacija SPF-a, DKIM-a i DMARC-a](Implementacija)  
+    Detaljni koraci kreiranja DNS zapisa, generiranje ključeva, konfiguracija servisa i testiranje funkcionalnosti.
+
+13. [Simulacija stvarnog prometa](Simulacija-prometa)  
+    Slanje legitimne i testne e-pošte, praćenje ponašanja sustava i valjanosti autentikacije.
+
+14. [Simulacija napada (spoofing/phishing)](Simulacija-napada)  
+    Kreiranje i izvođenje napada, testiranje različitih vektora prijetnji i bilježenje rezultata.
+
+15. [Analiza DMARC izvještaja](Analiza-izvjestaja)  
+    Prikupljanje i tumačenje aggregate/forensic izvještaja, korištenje alata poput dmarcian.
+
+16. [Optimizacija i kalibracija](Optimizacija)  
+    Prilagodba politika (none → quarantine → reject), usklađivanje SPF/DKIM-a i ponovno testiranje.
+
+17. [Dokumentacija i izvještavanje](Dokumentacija)  
+    Bilježenje procesa, rezultata, problema i rješenja; izrada finalnog tehničkog i analitičkog izvještaja.
+
+18. [Prezentacija i dijeljenje znanja](Prezentacija)  
+    Izrada prezentacije, demonstracija rezultata, rasprava o izazovima i prijedlozi za budući razvoj.
