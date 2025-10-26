@@ -12,7 +12,7 @@ Ova stranica služi kao centralni vodič kroz sve teorijske i praktične aspekte
 3. [SPF (Sender Policy Framework)](SPF)  
    Način rada SPF-a (DNS provjera IP adrese), prednosti i ograničenja poput problema s forwardingom.
 
-4. [DKIM (DomainKeys Identified Mail)](DKIM)  
+4. [DomainKeys Identified Mail (DKIM)](https://github.com/ekomljeno22/sis25-pzadravec22-fnovak22-mmencl22-ekomljeno22/wiki/DomainKeys-Identified-Mail-(DKIM))  
    Digitalno potpisivanje poruka kriptografijom, uloga javnog i privatnog ključa te nedostaci (npr. ne provjerava vidljivo “From” polje).
 
 5. [DMARC](DMARC)  
