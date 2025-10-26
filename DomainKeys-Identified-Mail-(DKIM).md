@@ -32,7 +32,7 @@ Prije stvaranja cijelog potpisa, mora se stvoriti par kriptografskih ključeva, 
 
 Kako bi se mogla provjeriti autentičnost poruke, moraju se prvo stvoriti hash vrijednosti za h i bh metapodatke. Za bh (body hash) se jednostavno uzme sadržaj tijela poruke i napravi se hash vrijednost pomoću algoritma određenog pomoću metapodatka a. Metapodatak b se stvara tek kada su sva ostala zaglavlja i tijelo gotovi te se tada sve to stavlja u hash algoritam i hash vrijednost se zatim stavi kao vrijednost metapodatka b. Kada je zaglavlje gotovo, poruka se može poslati.  
 
-Zatim se na razini domene (ili izravno kod primatelja) provjerava validnost poruke. U zaglavlju DKIM potpisa se uzme selektor koji govori kako se zove identifikator javnog ključa te se zatim dekriptiraju podaci. Ako se podaci podudaraju, poruka se pošalje primatelju kao normalno, a ako se ne podudaraju (npr. dogodila se neka greška ili je pošiljatelj lažiran), posebni sustav onda odlučuje što će napraviti s porukom.
+Zatim se na razini domene (ili izravno kod primatelja) provjerava validnost poruke. U zaglavlju DKIM potpisa se uzme selektor koji govori kako se zove identifikator javnog ključa, taj se ključ uzme iz mjesta gdje je pohranjen (tipično DNS server) pomoću tog selektora te se zatim dekriptiraju podaci. Ako se podaci podudaraju, poruka se pošalje primatelju kao normalno, a ako se ne podudaraju (npr. dogodila se neka greška ili je pošiljatelj lažiran), posebni sustav onda odlučuje što će napraviti s porukom.
 
 # Prednosti i nedostaci
 DKIM kao metoda je odlična za implementaciju raznih sustava za sprječavanje spam i phishing poruka budući da osigurava integritet poruke (ako se bilo koji dio poruke promijeni, validacija odmah pada).  
