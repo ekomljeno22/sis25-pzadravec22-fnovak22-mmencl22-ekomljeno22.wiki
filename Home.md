@@ -27,11 +27,11 @@ Ova stranica služi kao centralni vodič kroz sve teorijske i praktične aspekte
 8. [Usporedba s drugim sigurnosnim mjerama](Usporedba-s-mjerama)  
    Zašto kombinacija SPF + DKIM + DMARC pruža bolju zaštitu od pojedinačnih protokola ili samih antispam filtera.
 
-9. [Studije slučaja](Studije-slucaja)  
-   Primjeri spoofing napada bez DMARC-a i slučajevi gdje je implementacija DMARC-a smanjila broj phishing pokušaja.
+9. [Raspodjela rada](https://github.com/ekomljeno22/sis25-pzadravec22-fnovak22-mmencl22-ekomljeno22/wiki/Planirani-alati#planirani-alati)  
+   Potencijalna raspodjela rada praktičnog dijela projekta.
 
-10. [Budućnost i nadogradnje](Buducnost)  
-    Novi trendovi i tehnologije: BIMI (logotip brenda u inboxu), ARC (Authenticated Received Chain), AI detekcija i automatizirana konfiguracija.
+10. [Planirani alati](https://github.com/ekomljeno22/sis25-pzadravec22-fnovak22-mmencl22-ekomljeno22/wiki/Raspodjela-rada#raspodjela-rada)  
+    Istraženi osnovni alati za izradu praktičnog dijela projekta.
 
 ## PRAKTIČNI DIO
 
