@@ -1,5 +1,3 @@
-# Raspodjela rada
-
 | **Uloga** | **Opis** |
 |------------|-----------|
 | **DMARC Implementation Lead** | Vodi implementaciju DMARC, SPF i DKIM. |
