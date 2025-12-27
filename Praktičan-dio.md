@@ -76,7 +76,34 @@ OBAVEZNO odabrati opciju "Install Guest Additions" kako bi virtualni stroj mogao
   <a/>
 <p/>
 
+3. Grupa opcija: "Specify virtual hardware"
 
+Preporuča se dodijeliti najmanje 4GB rama i barem dva procesora. Također se preporuča ostati u zelenom području kod oba klizača.
+
+
+<p align="center">
+ <a href="https://github.com/user-attachments/assets/3ac5df0b-b67c-4ba0-9da2-c05c41296383?raw=true" target="_blank">
+  <img src="https://github.com/user-attachments/assets/3ac5df0b-b67c-4ba0-9da2-c05c41296383" width="700"/>
+  <a/>
+<p/>
+
+4. Grupa opcija: "Specify virtual hard disk"
+
+Potrebno je stvoriti novi virtualni hard disk. Preporuča se uzeti batem 30GB prostora.
+
+<p align="center">
+ <a href="https://github.com/user-attachments/assets/88bf1540-0696-43e5-a738-3cd364c7c6bd?raw=true" target="_blank">
+  <img src="https://github.com/user-attachments/assets/88bf1540-0696-43e5-a738-3cd364c7c6bd" width="700"/>
+  <a/>
+<p/>
+
+
+Konačno, potrebno je pritisnuti gumb "Finish".
+Nakon toga se automatski pokreće virtualni stroj i na njemu se pokreću dodatne instalacije.
+Potrebno je ostaviti virtualni stroj da se do kraja instalira.
+Ovo može potrajati i sat vremena, ovisno o brzini host računala.
+Kada se u virtualnom stroju pojavi prozor za prijavu, tada je instalacija uspiješma.
+(Napomena: Ukoliko piše da je nakon instalacije došlo do neke pogreške, samo je potrebno isključiti virtualni stroj i ponovo ga pokrenuti. Tada će instalacija biti dovršena. Ako se je moguće prijaviti u virtualnom stroju, tada je sve uredu.)
 
 ### 1.3 Konfiguriranje virtualnih strojeva unutar VirtualBox-a
 
