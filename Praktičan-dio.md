@@ -35,10 +35,53 @@ Virtualni stroj Ubuntu će biti Mail server, a virtual stroj Kali Linux će biti
 
 ### 1.2 Postavljanje virtualnih strojeva unutar VirtualBox-a
 
+**Kali Linux**
+Prvo je potrebno raspakirati preuzetu zip arhivu.
+Nakon raspakiravanja bi se trebale pojaviti dvije datoteke: `.vbox` i `.vdi`.
+Ako je moguće, preporuča se pohraniti datoteke na SDD disk radi boljih performansa.
+Kako bi se virtualni stroj ubacila u VirtualBox, potrebno je napraviti dvostruki klik na `.vbox` datoteku.
+Ako je sve dobro, virtualni stroj bi se trebao pojaviti u listi virtualnih strojeva (vidi sliku ispod):
+
+<p align="center">
+ <a href="https://github.com/user-attachments/assets/51fbb6ea-671f-4d8e-89ea-7632fde565f8?raw=true" target="_blank">
+  <img src="https://github.com/user-attachments/assets/51fbb6ea-671f-4d8e-89ea-7632fde565f8" width="300"/>
+  <a/>
+<p/>
+
+**Ubuntu**
+
+Prvo je potrebno pokrenuti program VirtualBox. Zatim u glavnom izborniku treba odabrati "Machines" i nakon toga pritisnuti gumb "New".
+Otvara se čarobnjak za postavljanje novog virtualnog stroja. 
+
+1. Grupa opcija: "Virtual machine name and operating system".
+
+Potrebno dodijeliti ime virtualnom stroju, odabrati mjesto gdje će se pohraniti njegove datoteke, i najvažnije, potrebno je odabrati ispravnu datoteku instalacije virtualnog stroja Ubnutnu (vidi sliku ispod).
+
+<p align="center">
+ <a href="https://github.com/user-attachments/assets/830f036a-1a9b-44c6-9f5e-13521a6b8901?raw=true" target="_blank">
+  <img src="https://github.com/user-attachments/assets/830f036a-1a9b-44c6-9f5e-13521a6b8901" width="700"/>
+  <a/>
+<p/>
+
+
+2. Grupa opcija: "Set up unattended guest OS installation"
+
+Ovdje je potrebno dodijeliti vlastito proizvoljno korisničko ime i lozinku (lozinku je potrebno zapamtiti jer će biti potrebna za pristup).
+Host name i domain name za sada nije toliko bitan jer se oni mogu kasnije mijenjati po potrebi.
+OBAVEZNO odabrati opciju "Install Guest Additions" kako bi virtualni stroj mogao imati bolje performanse.
+
+<p align="center">
+ <a href="https://github.com/user-attachments/assets/efc960bc-e4af-4e14-a8de-3d84a3909cdd?raw=true" target="_blank">
+  <img src="https://github.com/user-attachments/assets/efc960bc-e4af-4e14-a8de-3d84a3909cdd" width="700"/>
+  <a/>
+<p/>
+
+
 
 ### 1.3 Konfiguriranje virtualnih strojeva unutar VirtualBox-a
 
 **Ubuntu**
+
 
 
 
