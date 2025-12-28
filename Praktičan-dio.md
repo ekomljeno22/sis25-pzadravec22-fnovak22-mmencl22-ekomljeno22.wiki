@@ -160,6 +160,7 @@ Sada bi bing trebao raditi jer smo ručno dodijelili IP adresu mrežnom sučelju
 Unijeti u komandnoj liniji slijedeće komande ovim redoslijedom
  - `sudo apt update`
  - `sudo apt install isc-dhcp-client`
+ - `sudo ip addr del 10.0.2.15/24 dev eth0`
 
 Zatim ugasite i ponovo pokrenite virtualni stroj Kali Linux.
 Nakon ponovog pokretanja, unesite komandu koja šalje DHCP zahtjev za dobivanje IP adrese:
@@ -194,5 +195,52 @@ I za Adapter 2:
 
 Zatim je potrebno spremiti promijene i pokrenuti virtualni stroj.
 Za pristup virtualnom stroju, potrebno je unijeti vrijednosti korisničkog imena i lozinke koje su bile postavljene ranije kod stvaranja virtualnog stroja.
+
+Nakon dolaska na radnu površinu, potrebno je otvoriti komandnu liniju (terminal).
+To se može napraviti tako da se pritisne desni klik miša bilo gdje na radnoj površini i odabere se opcija "Open in Terminal".
+Potrebno je testirati ako radi veza s internetom na način da se upiše komanda `ping 1.1.1.1`.
+Ako ping radi, tada preskočite slijedeće korake za popravljanje NAT mreže i nastavite na dijelu za postavljanje unutarnje mreže.
+
+Ako ping ne radi tada se pojavi poruka `ping: connect: Network is unreachable`.
+Najvjerojatnije je problem da u novijim verzijama VritualBox-a i Windowsa, VirtualBox DHCP server ponekad pokvari.
+
+Prvo je potrebno u komandnoj liniji upisati slijedeće komande ovim redoslijedom:
+- `sudo ip addr add 10.0.2.16/24 dev enp0s3`
+- `sudo ip route add default via 10.0.2.2`
+- `echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf`
+
+Sada bi bing trebao raditi jer smo ručno dodijelili IP adresu mrežnom sučelju za NAT. Ipak je potrebno da se ručno može dobiti IP adresa iz DHCP servera za NAT pa je još potrebno napraviti nekoliko koraka:
+
+Unijeti u komandnoj liniji slijedeće komande ovim redoslijedom
+ - `sudo apt update`
+ - `sudo apt install isc-dhcp-client`
+ - `sudo ip addr del 10.0.2.16/24 dev enp0s3`
+
+Zatim ugasite i ponovo pokrenite virtualni stroj Kali Linux.
+Nakon ponovog pokretanja, unesite komandu koja šalje DHCP zahtjev za dobivanje IP adrese:
+ - `sudo systemctl restart NetworkManager`
+ - `sudo dhclient -v enp0s3`
+
+
+Sada bi naredba `ping 1.1.1.1` trebala ispravno raditi.
+
+Sada je još potrebno postaviti unutarnju mrežu kako bi virtualni strojevi mogli međusobno komunicirati.
+Virtualnim strojevima će se ručno dodijeliti IP adrese za unutarnju mrežu.
+Za to je potrebno unijeti ove komande istim redoslijedom:
+ - `sudo ip link set enp0s8 down`
+ - `sudo ip addr add 192.168.100.50/24 dev enp0s8`
+ - `sudo ip link set enp0s8 up`
+
+
+**Testiranje povezanosti putem unutarnje mreže**
+
+TODO DALJEEEE
+
+Na Kali Linux je potrebno testirati ako ispravno radi naredba ping:
+ - `ping 192.168.100.50`
+
+Na kraju je potrebno dodati i host name: 
+- `sudo hostnamectl set-hostname mail-server.lab`
+
 
 
