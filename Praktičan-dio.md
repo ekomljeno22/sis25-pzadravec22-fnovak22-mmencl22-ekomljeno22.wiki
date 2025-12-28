@@ -36,6 +36,7 @@ Virtualni stroj Ubuntu će biti Mail server, a virtual stroj Kali Linux će biti
 ### 1.2 Postavljanje virtualnih strojeva unutar VirtualBox-a
 
 **Kali Linux**
+
 Prvo je potrebno raspakirati preuzetu zip arhivu.
 Nakon raspakiravanja bi se trebale pojaviti dvije datoteke: `.vbox` i `.vdi`.
 Ako je moguće, preporuča se pohraniti datoteke na SDD disk radi boljih performansa.
@@ -103,12 +104,61 @@ Nakon toga se automatski pokreće virtualni stroj i na njemu se pokreću dodatne
 Potrebno je ostaviti virtualni stroj da se do kraja instalira.
 Ovo može potrajati i sat vremena, ovisno o brzini host računala.
 Kada se u virtualnom stroju pojavi prozor za prijavu, tada je instalacija uspiješma.
-(Napomena: Ukoliko piše da je nakon instalacije došlo do neke pogreške, samo je potrebno isključiti virtualni stroj i ponovo ga pokrenuti. Tada će instalacija biti dovršena. Ako se je moguće prijaviti u virtualnom stroju, tada je sve uredu.)
+(Napomena: Ukoliko piše da je nakon instalacije došlo do neke pogreške, samo je potrebno isključiti virtualni stroj i ponovo ga pokrenuti. Tada će instalacija biti dovršena. Ako se je moguće prijaviti u virtualnom stroju, tada je sve uredu.).
 
 ### 1.3 Konfiguriranje virtualnih strojeva unutar VirtualBox-a
 
+Potrebno je izraditi novi NAT Network kako bi virtualni strojevi mogli imati pristup internetu.
+Za to se mora otići na Network karticu u glavnom izborniku VirtualBox-a (ili File -> Tools -> Network).
+Pod karticom "NAT Networks" je potrebno dodati novu NAT mrežu sa slijedećim postavkama (vidi sliku ispod):
+
+
+<p align="center">
+ <a href="https://github.com/user-attachments/assets/a3f89713-f868-460a-afd7-2d71163306ff?raw=true" target="_blank">
+  <img src="https://github.com/user-attachments/assets/a3f89713-f868-460a-afd7-2d71163306ff" width="900"/>
+  <a/>
+<p/>
+
+
+**Kali Linux**
+
+U kartici za pregled dostupnih virtualnih strojeva je potrebno odabrati virtualni stroj Kali Linux i zatim pritisnuti gumb "Settings".
+Preporuča se odmah pod karticom General, u Features odabrati "Bidirectional" za opcije "Shared clipboard" i "Drag-and-drop".
+Zatim je potrebno otići na karticu Network.
+Potrebno je postaviti dva mrežna adaptera.
+Za Adapter 1 je potrebno postaviti:
+ - ✅ Enable Network Adapter
+ - Attached to: `NAT Network`
+ - Name: `NatNetwork`
+
+I za Adapter 2:
+ - ✅ Enable Network Adapter
+ - Attached to: `Internal Newtork`
+ - Name: `intnet`
+
+
+Zatim je potrebno spremiti promijene i pokrenuti virtualni stroj Kali Linux.
+Zadane vrijednosti korisničkog imena i lozinke za Kali Iinux su:
+ - Korisničko ime: `kali`
+ - Lozinka: `kali`
+
+
+
 **Ubuntu**
 
+U kartici za pregled dostupnih virtualnih strojeva je potrebno odabrati virtualni stroj Ubuntu i zatim pritisnuti gumb "Settings".
+Preporuča se odmah pod karticom General, u Features odabrati "Bidirectional" za opcije "Shared clipboard" i "Drag-and-drop".
+Zatim je potrebno otići na karticu Network.
+Potrebno je postaviti dva mrežna adaptera.
+Za Adapter 1 je potrebno postaviti:
+ - ✅ Enable Network Adapter
+ - Attached to: `NAT Network`
+ - Name: `NatNetwork`
+
+I za Adapter 2:
+ - ✅ Enable Network Adapter
+ - Attached to: `Internal Newtork`
+ - Name: `intnet`
 
 
 
