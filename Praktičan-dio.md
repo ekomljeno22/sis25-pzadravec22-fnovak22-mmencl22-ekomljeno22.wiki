@@ -171,7 +171,7 @@ Sada bi naredba `ping 1.1.1.1` trebala ispravno raditi.
 Sada je još potrebno postaviti unutarnju mrežu kako bi virtualni strojevi mogli međusobno komunicirati.
 Virtualnim strojevima će se ručno dodijeliti IP adrese za unutarnju mrežu.
 Za to je potrebno unijeti ove komande istim redoslijedom:
- - `sudo ip link set eth1 down `
+ - `sudo ip link set eth1 down`
  - `sudo ip addr add 192.168.100.10/24 dev eth1`
  - `sudo ip link set eth1 up`
 
@@ -280,3 +280,63 @@ systemctl status dovecot
 
 sudo adduser bob
 sudo adduser alice
+
+su - alice
+
+echo "Pozdrav Bob!" | mail -s "Test mail" bob
+
+su - bob
+mail
+1
+
+Mail server je funkcionalan u lokalnoj mreži. Testni korisnici Alice i Bob mogu međusobno razmjenjivati mailove.
+
+### 3. Kreiranje SPF zapisa
+
+
+Instalacija BIND9 (to je lokalni DNS)
+- `sudo apt install bind9 -y`
+
+Ovo omogućuje simulaciju DNS-a za lokalnu domenu.
+Kasnije će se tu dodavati SPF, DKIM i DMARC TXT zapisi.
+
+Konfiguraciju BIND9 zona:
+sudo nano /etc/bind/named.conf.local
+
+```
+zone "mail-server.lab" {
+    type master;
+    file "/etc/bind/db.mail-server.lab";
+};
+```
+
+sudo cp /etc/bind/db.local /etc/bind/db.mail-server.lab
+sudo nano /etc/bind/db.mail-server.lab
+
+```
+;
+; BIND data file for local loopback interface
+;
+$TTL	604800
+@	IN	SOA	mailserver.lab. root.mail-server.lab. (
+			      2		; Serial
+			 604800		; Refresh
+			  86400		; Retry
+			2419200		; Expire
+			 604800 )	; Negative Cache TTL
+;
+@	IN	NS	mail-server.lab.
+@	IN	A	192.168.100.50
+@	IN	TXT	"v=spf1 ip4:192.168.100.50 -all"
+```
+
+
+sudo systemctl restart bind9
+
+dig txt mail-server.lab @127.0.0.1
+
+```
+;; ANSWER SECTION: mail-server.lab. 604800 IN TXT "v=spf1 ip4:192.168.100.50 -all"
+```
+
+### 4. Instalacija i konfiguracija OpenDKIM
