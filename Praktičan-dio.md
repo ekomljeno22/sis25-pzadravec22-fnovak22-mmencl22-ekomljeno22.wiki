@@ -318,7 +318,7 @@ sudo nano /etc/bind/db.mail-server.lab
 ; BIND data file for local loopback interface
 ;
 $TTL	604800
-@	IN	SOA	mailserver.lab. root.mail-server.lab. (
+@	IN	SOA	mail-server.lab. root.mail-server.lab. (
 			      2		; Serial
 			 604800		; Refresh
 			  86400		; Retry
@@ -362,77 +362,178 @@ smtpd_recipient_restrictions =
 
 sudo apt install swaks
 
-
-
-### 4. Instalacija i konfiguracija OpenDKIM
+### 4. Instalacija i konfiguracija DKIM
 
 sudo apt install opendkim opendkim-tools -y
 
+sudo gpasswd -a postfix opendkim
+
+sudo nano /etc/opendkim.conf
+Odkomentirati Logwhy, i staviti na yes
+```
+Logwhy yes
+```
+```
+Canonicalization        relaxed/simple
+Mode                    sv
+SubDomains              no
+```
+
+Ispod SubDomains no
+```
+AutoRestart         yes
+AutoRestartRate     10/1M
+Background          yes
+DNSTimeout          5
+SignatureAlgorithm  rsa-sha256
+```
+
+na kraj još
+```
+# Map domains in From addresses to keys used to sign messages
+KeyTable           refile:/etc/opendkim/key.table
+SigningTable       refile:/etc/opendkim/signing.table
+
+# Hosts to ignore when verifying signatures
+ExternalIgnoreList  /etc/opendkim/trusted.hosts
+
+# A set of internal hosts whose mail should be signed
+InternalHosts       /etc/opendkim/trusted.hosts
+```
 
 sudo mkdir /etc/opendkim
 sudo mkdir /etc/opendkim/keys
 sudo chown -R opendkim:opendkim /etc/opendkim
 sudo chmod go-rw /etc/opendkim/keys
 
-sudo nano /etc/opendkim.conf
-
-Zakomentirati trenutni Socket:
+sudo nano /etc/opendkim/signing.tabl
 ```
-# Socket			local:/run/opendkim/opendkim.sock
+*@mail-server.lab default._domainkey.mail-server.lab
+*@*.mail-server.lab default._domainkey.mail-server.lab
 ```
-
-Na kraj dodati:
-```
-Mode                    sv
-KeyTable                /etc/opendkim/key.table
-SigningTable            /etc/opendkim/signing.table
-InternalHosts           /etc/opendkim/trusted.hosts
-Socket                  inet:12345@localhost
-```
-
-
-sudo opendkim-genkey -t -s mail-server -d mail-server.lab -D /etc/opendkim/keys
-sudo chown opendkim:opendkim /etc/opendkim/keys/mail-server.private
-sudo chmod 600 /etc/opendkim/keys/mail-server.private
 
 sudo nano /etc/opendkim/key.table
 ```
-mail-server._domainkey.mail-server.lab mail-server.lab:mail-server:/etc/opendkim/keys/mail-server.private
+default._domainkey.mail-server.lab mail-server.lab:default:/etc/opendkim/keys/mail-server.lab/default.private
 ```
-
-sudo nano /etc/opendkim/signing.table
-```
-*@mail-server.lab mail-server._domainkey.mail-server.lab
-```
-
-Sada OpenDKIM zna koje mailove treba potpisivati i kojim ključem.
-
 
 sudo nano /etc/opendkim/trusted.hosts
 ```
-192.168.100.50
+127.0.0.1
+::1
+localhost
+.mail-server.lab
 ```
 
-**Povezivanje OpenDKIM s Postfixom**
+
+Kreiranje javnog i privatnog ključa
+
+sudo mkdir /etc/opendkim/keys/mail-server.lab
+
+sudo opendkim-genkey -b 2048 -d mail-server.lab -D /etc/opendkim/keys/mail-server.lab -s default -v
+
+sudo chown opendkim:opendkim /etc/opendkim/keys/mail-server.lab/default.private
+sudo chmod 600 /etc/opendkim/keys/mail-server.lab/default.private
+
+Objavljivanje privatnog ključa:
+sudo cat /etc/opendkim/keys/mail-server.lab/default.txt
+
+Iskopirati ovaj dio:
+```
+default._domainkey	IN	TXT	( 
+ "v=DKIM1; h=sha256; k=rsa; "
+ "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApx4K4yOYuMdpeYv3YQf2MoocCADgXCpHyIyzsGzNFdH5ZmnV+zPywvR8UjLZ6TzW6bjth8WIMHVVTB2akbrypfez7q+QGjxh6UNiJWMFUXf5Jl113gl06IM68IWgd//LG6PWQH9b0Nv5zqVeEakiRaYVQei4MvpAXp0cJw5qbRiCFk7DmJha0L39alFYUdM5GG4amephGVcXEE"
+ "cxd9/URJM0hEcTNX+HOk/p0F8uDoCZcThul5PJFKvFXk28ishvBbrRDAJWRmgCnryq5Vbo/8U7+HbbUSgGBmekywBIGY76F3Je+KybBGAvF2eI+Zh/SLbN7TaEVfXf9Py6KPLDhwIDAQAB"
+)
+```
+
+
+sudo nano /etc/bind/db.mail-server.lab
+
+treba ovako izgledati (Serial na 3 + novi zapis):
+```
+;
+; BIND data file for local loopback interface
+;
+$TTL    604800
+@       IN      SOA     mail-server.lab. root.mail-server.lab. (
+                              3         ; Serial
+                         604800         ; Refresh
+                          86400         ; Retry
+                        2419200         ; Expire
+                         604800 )       ; Negative Cache TTL
+;
+@       IN      NS      mail-server.lab.
+@       IN      A       192.168.100.50
+@       IN      TXT     "v=spf1 ip4:192.168.100.50 ~all"
+
+default._domainkey      IN      TXT     (
+ "v=DKIM1; h=sha256; k=rsa; "
+ "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApx4K4yOYuMdpeYv3YQf2MoocCADgXCpHyIyzsGzNFdH5ZmnV+zPywvR8UjLZ6TzW6bjth8WIMHVVTB2akbrypfez7q+QGjxh6UNiJWMFUXf5Jl113gl06IM>
+ "cxd9/URJM0hEcTNX+HOk/p0F8uDoCZcThul5PJFKvFXk28ishvBbrRDAJWRmgCnryq5Vbo/8U7+HbbUSgGBmekywBIGY76F3Je+KybBGAvF2eI+Zh/SLbN7TaEVfXf9Py6KPLDhwIDAQAB"
+)
+
+```
+
+sudo systemctl restart bind9
+
+
+Još treba:
+sudo nano /etc/opendkim.conf
+
+Odkomentirati `Nameservers` i Zakomentirati `TrustAnchorFile`:
+```
+#TrustAnchorFile	/usr/share/dns/root.key
+Nameservers             127.0.0.1
+```
+
+
+sudo systemctl restart opendkim
+
+sudo opendkim-testkey -d mail-server.lab -s default -vvv
+
+
+
+
+Spajanje Postfix sa OpenDKIM
+
+sudo mkdir /var/spool/postfix/opendkim
+sudo chown opendkim:postfix /var/spool/postfix/opendkim
+
+sudo nano /etc/opendkim.conf
+
+Dio sa socketima mora se promijniti u ovo:
+```
+#Socket			local:/run/opendkim/opendkim.sock
+#Socket			inet:8891@localhost
+#Socket			inet:8891
+Socket			local:/var/spool/postfix/opendkim/opendkim.sock
+```
+
+sudo nano /etc/default/opendkim
+
+Zakomentirati stari SOCKER i staviti novi:
+```
+#SOCKET=local:$RUNDIR/opendkim.sock
+SOCKET="local:/var/spool/postfix/opendkim/opendkim.sock" 
+```
 
 sudo nano /etc/postfix/main.cf
 
-Na kraj:
+Na kraj dodati:
 ```
+# Milter configuration
 milter_default_action = accept
 milter_protocol = 6
-smtpd_milters = inet:localhost:12345
-non_smtpd_milters = inet:localhost:12345
+smtpd_milters = local:opendkim/opendkim.sock
+non_smtpd_milters = $smtpd_milters
 ```
 
-sudo systemctl restart opendkim
-sudo systemctl restart postfix
+sudo systemctl restart opendkim postfix
 
-NE RADI! NEMA ZAPISA DKIM U ZAGLAVLJU!
+### 7. Postavljanje Mail servera na Kali - za testiranje ispravnog rada Ubuntu Mail servera
 
-### 3. Postavljanje Mail servera na Kali - za testiranje ispravnog rada Ubuntu Mail servera
-
-#### 3.1 Instalacija Postfixa (SMTP server)
+#### 7.1 Instalacija Postfixa (SMTP server)
 Postavite hostname:
 - `sudo hostnamectl set-hostname kali-mail.lab`
 
@@ -463,16 +564,14 @@ Trebao bi se vidjeti mail
 
 quit()
 
-#### 3.2 Instalacija Dovecot
+#### 7.2 Instalacija Dovecot
 
 sudo apt install dovecot-core dovecot-imapd -y
 sudo systemctl status dovecot
 sudo systemctl start dovecot
 sudo systemctl restart dovecot
 
-### 3. Kreiranje SPF
-
-dig txt mail-server.lab @127.0.0.1
+### 7.3 Kreiranje SPF provjere na Kali Linux Mail serveru
 
 sudo apt install postfix-policyd-spf-python
 
@@ -506,7 +605,7 @@ Dobiveni mail na kali (samo se unese komanda `mail` da se vide mailovi):
 Received-SPF: Pass (mailfrom) identity=mailfrom; client-ip=192.168.100.50; helo=mail-server.lab; envelope-from=filip@mail-server.lab; receiver=kali-mail.lab
 ```
 
-Time smo potvrdili da radi SPF na Ubuntu.
+Time se potvrdilo da radi SPF na Ubuntu.
 
 
 
