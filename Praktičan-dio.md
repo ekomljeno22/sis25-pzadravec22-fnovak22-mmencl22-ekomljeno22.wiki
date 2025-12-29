@@ -248,7 +248,7 @@ Postavite hostname:
 
 Urdite hostnames (statičku lokalnu DNS tablicu):
 - `sudo nano /etc/hosts`
-- Potrebno je dodati zapis: `192.168.100.50 mail-server.lab mail-server`
+- Potrebno je dodati zapis: `192.168.100.50 mail-server.lab mail-server` i  `192.168.100.10 kali-mail.lab`
 
 Postavljanjem hostname-a i lokalnog mapiranja u /etc/hosts osigurava se ispravan identitet mail servera unutar SMTP komunikacije. 
 Ovo je preduvjet za pravilno funkcioniranje i analizu SPF, DKIM i DMARC mehanizama.
@@ -362,7 +362,6 @@ smtpd_recipient_restrictions =
 
 sudo apt install swaks
 
-swaks --to test@example.com --from filip@mail-server.lab --server 127.0.0.1
 
 
 ### 4. Instalacija i konfiguracija OpenDKIM
@@ -430,3 +429,78 @@ sudo systemctl restart opendkim
 sudo systemctl restart postfix
 
 NE RADI! NEMA ZAPISA DKIM U ZAGLAVLJU!
+
+### 3. Postavljanje Mail servera na Kali - za testiranje ispravnog rada Ubuntu Mail servera
+
+#### 3.1 Instalacija Postfixa (SMTP server)
+Postavite hostname:
+- `sudo hostnamectl set-hostname kali-mail.lab`
+
+Urdite hostnames (statičku lokalnu DNS tablicu):
+- `sudo nano /etc/hosts`
+- Potrebno je dodati zapis: `192.168.100.10 kali-mail.lab` i `192.168.100.50   mail-server.lab`
+
+
+- `sudo apt update`
+- `sudo apt install postfix -y`
+
+Odabrati:
+- Opcija: `Internet Site`
+- System mail name: `kali-mail.lab`
+
+Provjera ako radi:
+- `systemctl status postfix`
+sudo systemctl start postfix
+sudo systemctl restart postfix
+
+sudo apt install mailutils -y
+
+echo "Postfix radi" | mail -s "Test" kali
+sudo su -
+mail
+Unijeti broj: 1
+Trebao bi se vidjeti mail
+
+quit()
+
+#### 3.2 Instalacija Dovecot
+
+sudo apt install dovecot-core dovecot-imapd -y
+sudo systemctl status dovecot
+sudo systemctl start dovecot
+sudo systemctl restart dovecot
+
+### 3. Kreiranje SPF
+
+dig txt mail-server.lab @127.0.0.1
+
+sudo apt install postfix-policyd-spf-python
+
+sudo nano /etc/postfix/master.cf
+```
+policyd-spf unix - n n - 0 spawn user=policyd-spf argv=/usr/bin/policyd-spf
+```
+
+sudo nano /etc/postfix/main.cf
+
+```
+policyd-spf_time_limit = 3600
+smtpd_recipient_restrictions =
+   permit_mynetworks,
+   permit_sasl_authenticated,
+   reject_unauth_destination,
+   check_policy_service unix:private/policyd-spf
+```
+
+sudo apt install swaks
+
+
+Sada ovo treba na ubuntu pisati:
+
+echo "Test SPF" | mail -s "SPF test" kali@kali-mail.lab
+```
+Received-SPF: Temperror (mailfrom) identity=mailfrom; client-ip=192.168.100.50; helo=mail-server.lab; envelope-from=filip@mail-server.lab; receiver=kali-mail.lab
+```
+
+sudo nano /etc/resolv.conf
+nameserver 192.168.100.50
