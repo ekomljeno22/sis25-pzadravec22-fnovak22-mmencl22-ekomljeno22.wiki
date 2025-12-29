@@ -492,8 +492,7 @@ smtpd_recipient_restrictions =
    check_policy_service unix:private/policyd-spf
 ```
 
-sudo apt install swaks
-
+sudo systemctl restart postfix
 
 Sada ovo treba na ubuntu pisati:
 
