@@ -340,3 +340,67 @@ dig txt mail-server.lab @127.0.0.1
 ```
 
 ### 4. Instalacija i konfiguracija OpenDKIM
+
+sudo apt install opendkim opendkim-tools -y
+
+
+sudo mkdir /etc/opendkim
+sudo mkdir /etc/opendkim/keys
+sudo chown -R opendkim:opendkim /etc/opendkim
+sudo chmod go-rw /etc/opendkim/keys
+
+sudo nano /etc/opendkim.conf
+
+Zakomentirati trenutni Socket:
+```
+# Socket			local:/run/opendkim/opendkim.sock
+```
+
+Na kraj dodati:
+```
+Mode                    sv
+KeyTable                /etc/opendkim/key.table
+SigningTable            /etc/opendkim/signing.table
+InternalHosts           /etc/opendkim/trusted.hosts
+Socket                  inet:12345@localhost
+```
+
+
+sudo opendkim-genkey -t -s mail-server -d mail-server.lab -D /etc/opendkim/keys
+sudo chown opendkim:opendkim /etc/opendkim/keys/mail-server.private
+sudo chmod 600 /etc/opendkim/keys/mail-server.private
+
+sudo nano /etc/opendkim/key.table
+```
+mail-server._domainkey.mail-server.lab mail-server.lab:mail-server:/etc/opendkim/keys/mail-server.private
+```
+
+sudo nano /etc/opendkim/signing.table
+```
+*@mail-server.lab mail-server._domainkey.mail-server.lab
+```
+
+Sada OpenDKIM zna koje mailove treba potpisivati i kojim ključem.
+
+
+sudo nano /etc/opendkim/trusted.hosts
+```
+192.168.100.50
+```
+
+**Povezivanje OpenDKIM s Postfixom**
+
+sudo nano /etc/postfix/main.cf
+
+Na kraj:
+```
+milter_default_action = accept
+milter_protocol = 6
+smtpd_milters = inet:localhost:12345
+non_smtpd_milters = inet:localhost:12345
+```
+
+sudo systemctl restart opendkim
+sudo systemctl restart postfix
+
+NE RADI! NEMA ZAPISA DKIM U ZAGLAVLJU!
