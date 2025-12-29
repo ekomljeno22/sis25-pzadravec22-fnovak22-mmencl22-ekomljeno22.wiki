@@ -494,12 +494,20 @@ smtpd_recipient_restrictions =
 
 sudo systemctl restart postfix
 
-Sada ovo treba na ubuntu pisati:
-
-echo "Test SPF" | mail -s "SPF test" kali@kali-mail.lab
-```
-Received-SPF: Temperror (mailfrom) identity=mailfrom; client-ip=192.168.100.50; helo=mail-server.lab; envelope-from=filip@mail-server.lab; receiver=kali-mail.lab
-```
-
 sudo nano /etc/resolv.conf
-nameserver 192.168.100.50
+Dodati na kraj:
+- `nameserver 192.168.100.50`
+
+Sada ovo treba na ubuntu pisati:
+echo "Test SPF" | mail -s "SPF test" kali@kali-mail.lab
+
+Dobiveni mail na kali (samo se unese komanda `mail` da se vide mailovi):
+```
+Received-SPF: Pass (mailfrom) identity=mailfrom; client-ip=192.168.100.50; helo=mail-server.lab; envelope-from=filip@mail-server.lab; receiver=kali-mail.lab
+```
+
+Time smo potvrdili da radi SPF na Ubuntu.
+
+
+
+
