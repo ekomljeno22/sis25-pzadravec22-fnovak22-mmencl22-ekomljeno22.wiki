@@ -170,11 +170,14 @@ Sada bi naredba `ping 1.1.1.1` trebala ispravno raditi.
 
 Sada je još potrebno postaviti unutarnju mrežu kako bi virtualni strojevi mogli međusobno komunicirati.
 Virtualnim strojevima će se ručno dodijeliti IP adrese za unutarnju mrežu.
-Za to je potrebno unijeti ove komande istim redoslijedom:
- - `sudo ip link set eth1 down`
- - `sudo ip addr add 192.168.100.10/24 dev eth1`
- - `sudo ip link set eth1 up`
 
+U postavkama Kali Linux-a, potrebno je ručno postaviti statičnu IP adresu s slijedećim parametrima:
+
+<p align="center">
+ <a href="https://github.com/user-attachments/assets/914a7ccf-473b-4fb6-a30e-d7876c4004e5?raw=true" target="_blank">
+  <img src="https://github.com/user-attachments/assets/914a7ccf-473b-4fb6-a30e-d7876c4004e5" width="600"/>
+  <a/>
+<p/>
 
 **Ubuntu**
 
@@ -227,10 +230,8 @@ Sada bi naredba `ping 1.1.1.1` trebala ispravno raditi.
 Sada je još potrebno postaviti unutarnju mrežu kako bi virtualni strojevi mogli međusobno komunicirati.
 Virtualnim strojevima će se ručno dodijeliti IP adrese za unutarnju mrežu.
 Za to je potrebno unijeti ove komande istim redoslijedom:
- - `sudo ip link set enp0s8 down`
- - `sudo ip addr add 192.168.100.50/24 dev enp0s8`
- - `sudo ip link set enp0s8 up`
-
+- `sudo nmcli con add type ethernet con-name internal ifname enp0s8 ip4 192.168.100.50/24`
+- `sudo nmcli con up internal`
 
 **Testiranje povezanosti putem unutarnje mreže**
 
@@ -291,8 +292,7 @@ mail
 
 Mail server je funkcionalan u lokalnoj mreži. Testni korisnici Alice i Bob mogu međusobno razmjenjivati mailove.
 
-### 3. Kreiranje SPF zapisa
-
+### 3. Kreiranje SPF
 
 Instalacija BIND9 (to je lokalni DNS)
 - `sudo apt install bind9 -y`
@@ -327,7 +327,7 @@ $TTL	604800
 ;
 @	IN	NS	mail-server.lab.
 @	IN	A	192.168.100.50
-@	IN	TXT	"v=spf1 ip4:192.168.100.50 -all"
+@	IN	TXT	"v=spf1 ip4:192.168.100.50 ~all"
 ```
 
 
@@ -338,6 +338,32 @@ dig txt mail-server.lab @127.0.0.1
 ```
 ;; ANSWER SECTION: mail-server.lab. 604800 IN TXT "v=spf1 ip4:192.168.100.50 -all"
 ```
+
+
+
+
+sudo apt install postfix-policyd-spf-python
+
+sudo nano /etc/postfix/master.cf
+```
+policyd-spf unix - n n - 0 spawn user=policyd-spf argv=/usr/bin/policyd-spf
+```
+
+sudo nano /etc/postfix/main.cf
+
+```
+policyd-spf_time_limit = 3600
+smtpd_recipient_restrictions =
+   permit_mynetworks,
+   permit_sasl_authenticated,
+   reject_unauth_destination,
+   check_policy_service unix:private/policyd-spf
+```
+
+sudo apt install swaks
+
+swaks --to test@example.com --from filip@mail-server.lab --server 127.0.0.1
+
 
 ### 4. Instalacija i konfiguracija OpenDKIM
 
