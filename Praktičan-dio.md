@@ -602,7 +602,7 @@ Za to je potrebno otići u Kali Linux na postavke:
  - - DNS servers na: `192.168.100.50, 10.0.0.1`
 
 
-
+sudo systemctl restart NetworkManager
 
 
 Sada ovo treba na ubuntu pisati:
