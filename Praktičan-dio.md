@@ -593,9 +593,17 @@ smtpd_recipient_restrictions =
 
 sudo systemctl restart postfix
 
-sudo nano /etc/resolv.conf
-Dodati na kraj:
-- `nameserver 192.168.100.50`
+
+
+Potrebno je na Kali Linux postaviti da može koristiti DNS od Ubuntu virtualnog stroja.
+Za to je potrebno otići u Kali Linux na postavke:
+ - Ikonica Kali Linux gore lijevo -> Ikona za postavke -> Advanced Network Configuration -> Wired Conection 1 -> IPv4 Settings
+ - - Method na: `Automatic (DHCP) addresses only
+ - - DNS servers na: `192.168.100.50, 10.0.0.1`
+
+
+
+
 
 Sada ovo treba na ubuntu pisati:
 echo "Test SPF" | mail -s "SPF test" kali@kali-mail.lab
@@ -606,7 +614,5 @@ Received-SPF: Pass (mailfrom) identity=mailfrom; client-ip=192.168.100.50; helo=
 ```
 
 Time se potvrdilo da radi SPF na Ubuntu.
-
-
 
 
