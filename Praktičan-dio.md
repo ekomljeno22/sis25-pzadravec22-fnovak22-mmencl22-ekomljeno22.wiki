@@ -234,13 +234,49 @@ Za to je potrebno unijeti ove komande istim redoslijedom:
 
 **Testiranje povezanosti putem unutarnje mreže**
 
-TODO DALJEEEE
-
-Na Kali Linux je potrebno testirati ako ispravno radi naredba ping:
+Na Kali Linux je potrebno testirati ako ispravno radi naredba ping (trebala bi taditi ispravno):
  - `ping 192.168.100.50`
 
-Na kraju je potrebno dodati i host name: 
+
+
+### 2. Postavljanje Mail servera na Ubuntu
+
+#### 2.1 Instalacija Postfixa (SMTP server)
+Postavite hostname:
 - `sudo hostnamectl set-hostname mail-server.lab`
 
+Urdite hostnames (statičku lokalnu DNS tablicu):
+- `sudo nano /etc/hosts`
+- Potrebno je dodati zapis: `192.168.100.50 mail-server.lab mail-server`
 
+Postavljanjem hostname-a i lokalnog mapiranja u /etc/hosts osigurava se ispravan identitet mail servera unutar SMTP komunikacije. 
+Ovo je preduvjet za pravilno funkcioniranje i analizu SPF, DKIM i DMARC mehanizama.
 
+- `sudo apt update`
+- `sudo apt install postfix -y`
+
+Odabrati:
+- Opcija: `Internet Site`
+- System mail name: `mail-server.lab`
+
+Provjera ako radi:
+- `systemctl status postfix`
+
+sudo apt install mailutils -y
+
+echo "Postfix radi" | mail -s "Test" root
+sudo su -
+mail
+Unijeti broj: 1
+Trebao bi se vidjeti mail
+
+quit()
+Vratite se na korisnika: su [korisnik]
+
+#### 2.2 Instalacija Dovecot
+
+sudo apt install dovecot-core dovecot-imapd -y
+systemctl status dovecot
+
+sudo adduser bob
+sudo adduser alice
