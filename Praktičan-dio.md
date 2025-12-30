@@ -649,6 +649,9 @@ Zakomentirati stari SOCKER i staviti novi:
 SOCKET="local:/var/spool/postfix/opendkim/opendkim.sock" 
 ```
 
+
+treba dodati NAMESERVERS u postavke od opendkim conf.. treba sve to opisati TODO
+
 sudo systemctl restart opendkim
 sudo systemctl restart postfix
 
