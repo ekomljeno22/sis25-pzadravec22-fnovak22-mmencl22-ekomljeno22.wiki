@@ -219,7 +219,7 @@ Unijeti u komandnoj liniji slijedeće komande ovim redoslijedom
  - `sudo apt install isc-dhcp-client`
  - `sudo ip addr del 10.0.2.16/24 dev enp0s3`
 
-Zatim ugasite i ponovo pokrenite virtualni stroj Kali Linux.
+Zatim ugasite i ponovo pokrenite virtualni stroj.
 Nakon ponovog pokretanja, unesite komandu koja šalje DHCP zahtjev za dobivanje IP adrese:
  - `sudo systemctl restart NetworkManager`
  - `sudo dhclient -v enp0s3`
@@ -336,7 +336,7 @@ sudo systemctl restart bind9
 dig txt mail-server.lab @127.0.0.1
 
 ```
-;; ANSWER SECTION: mail-server.lab. 604800 IN TXT "v=spf1 ip4:192.168.100.50 -all"
+;; ANSWER SECTION: mail-server.lab. 604800 IN TXT "v=spf1 ip4:192.168.100.50 ~all"
 ```
 
 
@@ -406,7 +406,7 @@ sudo mkdir /etc/opendkim/keys
 sudo chown -R opendkim:opendkim /etc/opendkim
 sudo chmod go-rw /etc/opendkim/keys
 
-sudo nano /etc/opendkim/signing.tabl
+sudo nano /etc/opendkim/signing.table
 ```
 *@mail-server.lab default._domainkey.mail-server.lab
 *@*.mail-server.lab default._domainkey.mail-server.lab
@@ -615,4 +615,37 @@ Received-SPF: Pass (mailfrom) identity=mailfrom; client-ip=192.168.100.50; helo=
 
 Time se potvrdilo da radi SPF na Ubuntu.
 
+Sada idemo potvrditi da radi DKIM.
+
+sudo apt install opendkim opendkim-tools -y
+
+sudo nano /etc/opendkim.conf
+```
+Mode                    v
+Socket                  local:/var/spool/postfix/opendkim/opendkim.sock
+```
+
+sudo mkdir -p /var/spool/postfix/opendkim
+sudo chown opendkim:postfix /var/spool/postfix/opendkim
+
+
+sudo nano /etc/postfix/main.cf
+```
+# Milter configuration
+milter_default_action = accept
+milter_protocol = 6
+smtpd_milters = local:opendkim/opendkim.sock
+non_smtpd_milters = $smtpd_milters
+```
+
+sudo nano /etc/default/opendkim
+
+Zakomentirati stari SOCKER i staviti novi:
+```
+#SOCKET=local:$RUNDIR/opendkim.sock
+SOCKET="local:/var/spool/postfix/opendkim/opendkim.sock" 
+```
+
+sudo systemctl restart opendkim
+sudo systemctl restart postfix
 
