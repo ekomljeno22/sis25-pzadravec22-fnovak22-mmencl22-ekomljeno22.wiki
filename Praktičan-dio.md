@@ -617,7 +617,10 @@ Time se potvrdilo da radi SPF na Ubuntu.
 
 Sada idemo potvrditi da radi DKIM.
 
+
+
 sudo apt install opendkim opendkim-tools -y
+sudo gpasswd -a postfix opendkim
 
 sudo nano /etc/opendkim.conf
 ```
@@ -649,3 +652,6 @@ SOCKET="local:/var/spool/postfix/opendkim/opendkim.sock"
 sudo systemctl restart opendkim
 sudo systemctl restart postfix
 
+
+IZVOR:
+https://www.linkedin.com/pulse/how-build-your-own-email-server-ubuntu-part-4-liviu-gelca-gda0e
