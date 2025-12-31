@@ -189,7 +189,12 @@ Potrebno je spremiti provjere i provjeriti ako je sve uredu.
 
 Provjera IP adresa: `ip a`
 
-[TREBA SLIKA]
+<p align="center">
+ <a href="https://github.com/user-attachments/assets/fb80ec80-fce4-40c3-a078-4cab58fedf34?raw=true" target="_blank">
+  <img src="https://github.com/user-attachments/assets/fb80ec80-fce4-40c3-a078-4cab58fedf34" width="600"/>
+  <a/>
+<p/>
+
 
 Ukoliko statična IP adresa nije vidljiva, potrebno je koristiti ovu naredbu:
  - `sudo ip addr add 192.168.100.10/24 dev eth1`
