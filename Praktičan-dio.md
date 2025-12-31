@@ -133,12 +133,12 @@ Za Adapter 1 je potrebno postaviti:
 
 I za Adapter 2:
  - ✅ Enable Network Adapter
- - Attached to: `Internal Newtork`
+ - Attached to: `Internal Network`
  - Name: `intnet`
 
 
 Zatim je potrebno spremiti promijene i pokrenuti virtualni stroj Kali Linux.
-Zadane vrijednosti korisničkog imena i lozinke za Kali Iinux su:
+Zadane vrijednosti korisničkog imena i lozinke za Kali Linux su:
  - Korisničko ime: `kali`
  - Lozinka: `kali`
 
@@ -148,7 +148,7 @@ Potrebno je testirati ako radi veza s internetom na način da se upiše komanda 
 Ako ping radi, tada preskočite slijedeće korake za popravljanje NAT mreže i nastavite na dijelu za postavljanje unutarnje mreže.
 
 Ako ping ne radi tada se pojavi poruka `ping: connect: Network is unreachable`.
-Najvjerojatnije je problem da u novijim verzijama VritualBox-a i Windowsa, VirtualBox DHCP server ponekad pokvari.
+Najvjerojatnije je problem da u novijim verzijama VirtualBox-a i Windowsa, VirtualBox DHCP server ponekad pokvari.
 
 Prvo je potrebno u komandnoj liniji upisati slijedeće komande ovim redoslijedom:
  - `sudo ip addr add 10.0.2.15/24 dev eth0`
@@ -160,6 +160,11 @@ Sada bi bing trebao raditi jer smo ručno dodijelili IP adresu mrežnom sučelju
 Unijeti u komandnoj liniji slijedeće komande ovim redoslijedom
  - `sudo apt update`
  - `sudo apt install isc-dhcp-client`
+
+
+Potrebno je unijeti i slijedeću komandu kako se bi spremio kasnije dodani DNS:
+- `sudo nmcli con mod "Wired connection 1" ipv4.ignore-auto-dns yes`
+
  - `sudo ip addr del 10.0.2.15/24 dev eth0`
 
 Zatim ugasite i ponovo pokrenite virtualni stroj Kali Linux.
@@ -178,6 +183,16 @@ U postavkama Kali Linux-a, potrebno je ručno postaviti statičnu IP adresu s sl
   <img src="https://github.com/user-attachments/assets/914a7ccf-473b-4fb6-a30e-d7876c4004e5" width="600"/>
   <a/>
 <p/>
+
+Potrebno je spremiti provjere i provjeriti ako je sve uredu.
+
+
+Provjera IP adresa: `ip a`
+
+[TREBA SLIKA]
+
+Ukoliko statična IP adresa nije vidljiva, potrebno je koristiti ovu naredbu:
+ - `sudo ip addr add 192.168.100.10/24 dev eth1`
 
 **Ubuntu**
 
@@ -205,7 +220,7 @@ Potrebno je testirati ako radi veza s internetom na način da se upiše komanda 
 Ako ping radi, tada preskočite slijedeće korake za popravljanje NAT mreže i nastavite na dijelu za postavljanje unutarnje mreže.
 
 Ako ping ne radi tada se pojavi poruka `ping: connect: Network is unreachable`.
-Najvjerojatnije je problem da u novijim verzijama VritualBox-a i Windowsa, VirtualBox DHCP server ponekad pokvari.
+Najvjerojatnije je problem da u novijim verzijama VirtualBox-a i Windowsa, VirtualBox DHCP server ponekad pokvari.
 
 Prvo je potrebno u komandnoj liniji upisati slijedeće komande ovim redoslijedom:
 - `sudo ip addr add 10.0.2.16/24 dev enp0s3`
@@ -219,6 +234,7 @@ Unijeti u komandnoj liniji slijedeće komande ovim redoslijedom
  - `sudo apt install isc-dhcp-client`
  - `sudo ip addr del 10.0.2.16/24 dev enp0s3`
 
+
 Zatim ugasite i ponovo pokrenite virtualni stroj.
 Nakon ponovog pokretanja, unesite komandu koja šalje DHCP zahtjev za dobivanje IP adrese:
  - `sudo systemctl restart NetworkManager`
@@ -229,79 +245,100 @@ Sada bi naredba `ping 1.1.1.1` trebala ispravno raditi.
 
 Sada je još potrebno postaviti unutarnju mrežu kako bi virtualni strojevi mogli međusobno komunicirati.
 Virtualnim strojevima će se ručno dodijeliti IP adrese za unutarnju mrežu.
-Za to je potrebno unijeti ove komande istim redoslijedom:
-- `sudo nmcli con add type ethernet con-name internal ifname enp0s8 ip4 192.168.100.50/24`
-- `sudo nmcli con up internal`
+a to je potrebno otići u Ubuntu na postavke:
+ - Ikonica Ubuntu dole lijevo -> Settings -> Network -> enp0s8 postavke -> IPv4
+ - - IPv4 Method: Manual
+ - - Adresses:
+ - - - Adress: `192.168.100.50`
+ - - - Netmask: `255.255.255.0`
+ - - Pritisnuti Apply
+ 
 
-**Testiranje povezanosti putem unutarnje mreže**
+**Testiranje povezanosti VM-ova putem unutarnje mreže**
 
-Na Kali Linux je potrebno testirati ako ispravno radi naredba ping (trebala bi taditi ispravno):
+Na Kali Linux je potrebno testirati ako ispravno radi naredba ping (trebala bi raditi ispravno):
  - `ping 192.168.100.50`
 
 
 
-### 2. Postavljanje Mail servera na Ubuntu
+## 2. Postavljanje Mail servera
 
-#### 2.1 Instalacija Postfixa (SMTP server)
+### 2.1 Ubuntu Mail server
+
+#### 2.1.1 Postfix (SMTP server)
+
 Postavite hostname:
 - `sudo hostnamectl set-hostname mail-server.lab`
 
 Urdite hostnames (statičku lokalnu DNS tablicu):
 - `sudo nano /etc/hosts`
-- Potrebno je dodati zapis: `192.168.100.50 mail-server.lab mail-server` i  `192.168.100.10 kali-mail.lab`
+- Potrebno je dodati zapise: 
+- - `192.168.100.50 mail-server.lab mail-server`
 
-Postavljanjem hostname-a i lokalnog mapiranja u /etc/hosts osigurava se ispravan identitet mail servera unutar SMTP komunikacije. 
+Postavljanjem hostname-a i lokalnog mapiranja u `/etc/hosts` osigurava se ispravan identitet mail servera unutar SMTP komunikacije. 
 Ovo je preduvjet za pravilno funkcioniranje i analizu SPF, DKIM i DMARC mehanizama.
 
+Instaliranje Postfix-a:
 - `sudo apt update`
 - `sudo apt install postfix -y`
 
-Odabrati:
+Prilikom instalacije Postifix-a odabrati:
 - Opcija: `Internet Site`
 - System mail name: `mail-server.lab`
 
-Provjera ako radi:
+Provjera ako Postfix servis radi:
 - `systemctl status postfix`
+- Ponovo pokretanje (ponekad zatreba): 
+- - `systemctl stop postfix`
+- - `systemctl start postfix`
 
-sudo apt install mailutils -y
 
+Instaliranje `mailutils`, za slanje test mailova:
+- `sudo apt install mailutils -y`
+
+Testiranje slanja mailova (lokalno, na jednom virtualnom stroju):
+
+```
 echo "Postfix radi" | mail -s "Test" root
 sudo su -
 mail
 Unijeti broj: 1
-Trebao bi se vidjeti mail
+```
 
-quit()
-Vratite se na korisnika: su [korisnik]
+Trebao bi se vidjeti poslani mail.
+Za izlaz iz `mail` naderbe: `quit()`
+Konačno, potrebno se je vratiti na početnog korisnika: `su [korisnik]`
 
-#### 2.2 Instalacija Dovecot
 
-sudo apt install dovecot-core dovecot-imapd -y
-systemctl status dovecot
+Ako se želi, može se isprobati rad s više korisnika:
 
+```
 sudo adduser bob
 sudo adduser alice
 
 su - alice
-
 echo "Pozdrav Bob!" | mail -s "Test mail" bob
 
 su - bob
 mail
 1
+```
 
-Mail server je funkcionalan u lokalnoj mreži. Testni korisnici Alice i Bob mogu međusobno razmjenjivati mailove.
+Mail server je funkcionalan u lokalnoj mreži. 
+Testni korisnici Alice i Bob mogu međusobno razmjenjivati mailove.
 
-### 3. Kreiranje SPF
+#### 2.1.2 SPF
 
+##### 2.1.2.1 Kreiranje SPF TXT zapisa
 Instalacija BIND9 (to je lokalni DNS)
 - `sudo apt install bind9 -y`
 
 Ovo omogućuje simulaciju DNS-a za lokalnu domenu.
-Kasnije će se tu dodavati SPF, DKIM i DMARC TXT zapisi.
+Ovdje će se dodavati DNS TXT zapisi za SPF, DKIM i DMARC.
 
-Konfiguraciju BIND9 zona:
-sudo nano /etc/bind/named.conf.local
+Konfiguracija BIND9 zona:
+
+`sudo nano /etc/bind/named.conf.local`:
 
 ```
 zone "mail-server.lab" {
@@ -310,9 +347,14 @@ zone "mail-server.lab" {
 };
 ```
 
-sudo cp /etc/bind/db.local /etc/bind/db.mail-server.lab
-sudo nano /etc/bind/db.mail-server.lab
 
+Kopiranje defaultne datoteke za DNS podatke:
+- `sudo cp /etc/bind/db.local /etc/bind/db.mail-server.lab`
+
+Uređivanje DNS zapisa:
+- `sudo nano /etc/bind/db.mail-server.lab`
+
+Ovdje se dodaje SPF TXT zapis:
 ```
 ;
 ; BIND data file for local loopback interface
@@ -330,27 +372,39 @@ $TTL	604800
 @	IN	TXT	"v=spf1 ip4:192.168.100.50 ~all"
 ```
 
+Nakon promijene DNS zapisa, potrebno je ponovo pokrenuti BIND9 servis.
+- `sudo systemctl restart bind9`
 
-sudo systemctl restart bind9
 
-dig txt mail-server.lab @127.0.0.1
-
+Testiranje:
+`dig txt mail-server.lab @127.0.0.1`:
 ```
 ;; ANSWER SECTION: mail-server.lab. 604800 IN TXT "v=spf1 ip4:192.168.100.50 ~all"
 ```
 
 
+###### 2.1.2.2 Dodavanje SPF provjere dolaznim mailovima
+
+Instalacije skripte za provjeru SPF-a:
+- `sudo apt install postfix-policyd-spf-python`
 
 
-sudo apt install postfix-policyd-spf-python
 
-sudo nano /etc/postfix/master.cf
+Uređivanje Postfix servisa:
+
+`sudo nano /etc/postfix/master.cf`
+
+Na kraj je potrebno dodati:
 ```
 policyd-spf unix - n n - 0 spawn user=policyd-spf argv=/usr/bin/policyd-spf
 ```
 
-sudo nano /etc/postfix/main.cf
 
+Uređivanje Postfix globalne konfiguracije:
+
+ `sudo nano /etc/postfix/main.cf`
+
+Potrebno je dodati na kraj:
 ```
 policyd-spf_time_limit = 3600
 smtpd_recipient_restrictions =
@@ -360,26 +414,83 @@ smtpd_recipient_restrictions =
    check_policy_service unix:private/policyd-spf
 ```
 
-sudo apt install swaks
+Zatim je potrebno ponovo pokrenuti Postfix servis kako bi se primijenile promijene:
+- `sudo systemctl stop postfix`
+- `sudo systemctl stop postfix`
 
-### 4. Instalacija i konfiguracija DKIM
+Sada će se u dolaznim mailovima raditi SPF provjera.
 
-sudo apt install opendkim opendkim-tools -y
+##### 2.1.2.3 Dodavanje Kali Linux DNS servera
 
-sudo gpasswd -a postfix opendkim
+Potrebno je na Ubuntu postaviti da može koristiti DNS od Kali Linux virtualnog stroja.
 
-sudo nano /etc/opendkim.conf
-Odkomentirati Logwhy, i staviti na yes
+Treba identificirati naziv adaptera za unutarnju mrežu:
+`nmcli connection show`:
+```
+NAME            UUID                                  TYPE      DEVICE 
+profile-enp0s3  99e2c783-24c7-4837-92f9-716e63340bec  ethernet  enp0s3 
+profile-enp0s8  9e65b200-5a9a-4e4b-8671-b0e8a58ffb1e  ethernet  enp0s8 
+```
+U ovom izlazu je to `profile-enp0s8`.
+
+
+Zatim je potrebno postaviti da se za `.lab` domenu koristi lokalni DNS od Kali Linux.
+
+```
+sudo nmcli connection modify "profile-enp0s8" ipv4.ignore-auto-dns yes
+sudo nmcli connection modify "profile-enp0s8" ipv4.dns "192.168.100.10"
+sudo nmcli connection modify "profile-enp0s8" ipv4.dns-search "~lab"
+sudo nmcli connection down "profile-enp0s8"
+sudo nmcli connection up "profile-enp0s8"
+```
+
+Provjera ako se primjenilo:
+- `resolvectl status`
+
+Primjer ispravnog izlaza:
+```
+Link 2 (enp0s3)
+    Current Scopes: DNS
+         Protocols: +DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+Current DNS Server: 10.0.0.1
+       DNS Servers: 10.0.0.1
+
+Link 3 (enp0s8)
+    Current Scopes: DNS
+         Protocols: -DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+Current DNS Server: 192.168.100.10
+       DNS Servers: 192.168.100.10
+        DNS Domain: ~lab
+```
+
+Za sada još ne radi `ping kali-mail.lab` jer to treba složiti u daljnjim koracima...
+
+#### 2.1.3 DKIM
+##### 2.1.3.1  DKIM instalacija i konfiguracija
+
+Instalacija alata za DKIM:
+- `sudo apt install opendkim opendkim-tools -y`
+
+Dodaje korisnika postfix u grupu opendkim (potrebno zas ispravni rad):
+- `sudo gpasswd -a postfix opendkim`
+
+
+Konfiguriranje OpenDKIM-a:
+`sudo nano /etc/opendkim.conf`:
+
+Potrebno je odkomentirati Logwhy i postaviti na yes:
 ```
 Logwhy yes
 ```
+
+Ovaj dio urediti da izgleda ovako:
 ```
 Canonicalization        relaxed/simple
 Mode                    sv
 SubDomains              no
 ```
 
-Ispod SubDomains no
+Ispod SubDomains je potrebno dodati:
 ```
 AutoRestart         yes
 AutoRestartRate     10/1M
@@ -388,7 +499,20 @@ DNSTimeout          5
 SignatureAlgorithm  rsa-sha256
 ```
 
-na kraj još
+Na kraju je još potrebno ovdje dodati:
+```
+Nameservers             127.0.0.53
+```
+
+Ne smije se dva puta pojavljivati zapis Nameservers, stoga je potrebno zakomentirati sve ostale Nameservers zapise...
+
+I zakomentirati `TrustAnchorFile`:
+```
+#TrustAnchorFile                /usr/share/dns/root.key
+```
+
+Na čisti kraj dodati:
+
 ```
 # Map domains in From addresses to keys used to sign messages
 KeyTable           refile:/etc/opendkim/key.table
@@ -401,23 +525,31 @@ ExternalIgnoreList  /etc/opendkim/trusted.hosts
 InternalHosts       /etc/opendkim/trusted.hosts
 ```
 
+
+##### 2.1.3.2  DKIM ključevi
+
+Sada je potrebno kreirati ključeve i tablice:
+```
 sudo mkdir /etc/opendkim
 sudo mkdir /etc/opendkim/keys
 sudo chown -R opendkim:opendkim /etc/opendkim
 sudo chmod go-rw /etc/opendkim/keys
+```
 
-sudo nano /etc/opendkim/signing.table
+
+`sudo nano /etc/opendkim/signing.table`:
 ```
 *@mail-server.lab default._domainkey.mail-server.lab
 *@*.mail-server.lab default._domainkey.mail-server.lab
 ```
 
-sudo nano /etc/opendkim/key.table
+
+`sudo nano /etc/opendkim/key.table`:
 ```
 default._domainkey.mail-server.lab mail-server.lab:default:/etc/opendkim/keys/mail-server.lab/default.private
 ```
 
-sudo nano /etc/opendkim/trusted.hosts
+`sudo nano /etc/opendkim/trusted.hosts`:
 ```
 127.0.0.1
 ::1
@@ -426,17 +558,17 @@ localhost
 ```
 
 
-Kreiranje javnog i privatnog ključa
+Kreiranje javnog i privatnog ključa:
 
+```
 sudo mkdir /etc/opendkim/keys/mail-server.lab
-
 sudo opendkim-genkey -b 2048 -d mail-server.lab -D /etc/opendkim/keys/mail-server.lab -s default -v
-
 sudo chown opendkim:opendkim /etc/opendkim/keys/mail-server.lab/default.private
 sudo chmod 600 /etc/opendkim/keys/mail-server.lab/default.private
+```
 
-Objavljivanje privatnog ključa:
-sudo cat /etc/opendkim/keys/mail-server.lab/default.txt
+Objavljivanje javnog ključa:
+- `sudo cat /etc/opendkim/keys/mail-server.lab/default.txt`
 
 Iskopirati ovaj dio:
 ```
@@ -447,10 +579,10 @@ default._domainkey	IN	TXT	(
 )
 ```
 
+Sada je potrebno urediti DNS zapise u BIND9:
+`sudo nano /etc/bind/db.mail-server.lab`:
 
-sudo nano /etc/bind/db.mail-server.lab
-
-treba ovako izgledati (Serial na 3 + novi zapis):
+Treba ovako izgledati (Serial povećati za 1, ukloniti razmake u vrijednosti DKIM TXT + razdvojiti stringove jer je max 255 znaka po stringu, sve u jednoj liniji OBAVEZNO):
 ```
 ;
 ; BIND data file for local loopback interface
@@ -467,40 +599,33 @@ $TTL    604800
 @       IN      A       192.168.100.50
 @       IN      TXT     "v=spf1 ip4:192.168.100.50 ~all"
 
-default._domainkey      IN      TXT     (
- "v=DKIM1; h=sha256; k=rsa; "
- "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApx4K4yOYuMdpeYv3YQf2MoocCADgXCpHyIyzsGzNFdH5ZmnV+zPywvR8UjLZ6TzW6bjth8WIMHVVTB2akbrypfez7q+QGjxh6UNiJWMFUXf5Jl113gl06IM>
- "cxd9/URJM0hEcTNX+HOk/p0F8uDoCZcThul5PJFKvFXk28ishvBbrRDAJWRmgCnryq5Vbo/8U7+HbbUSgGBmekywBIGY76F3Je+KybBGAvF2eI+Zh/SLbN7TaEVfXf9Py6KPLDhwIDAQAB"
-)
+default._domainkey IN TXT ("v=DKIM1;h=sha256;k=rsa;" "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApx4K4yOYuMdpeYv3YQf2MoocCADgXCpHyIyzsGzNFdH5ZmnV+zPywvR8UjLZ6TzW6bjth8WIMHVVTB2akbrypfez7q+" "QGjxh6UNiJWMFUXf5Jl113gl06IM68IWgd//LG6PWQH9b0Nv5zqVeEakiRaYVQei4MvpAXp0cJw5qbRiCFk7DmJha0L39alFYUdM5GG4amephGVcXEE" "cxd9/URJM0hEcTNX+HOk/p0F8uDoCZcThul5PJFKvFXk28ishvBbrRDAJWRmgCnryq5Vbo/8U7+HbbUSgGBmekywBIGY76F3Je+KybBGAvF2eI+Zh/SLbN7TaEVfXf9Py6KPLDhwIDAQAB")
 
 ```
 
-sudo systemctl restart bind9
+Zatim: `sudo systemctl restart bind9`.
 
 
-Još treba:
-sudo nano /etc/opendkim.conf
+Potrebno je ponovo pokrenuti opendkim servis:
+- `sudo systemctl restart opendkim`
 
-Odkomentirati `Nameservers` i Zakomentirati `TrustAnchorFile`:
+
+Testiranje opendkim ključeva:
+-`sudo opendkim-testkey -d mail-server.lab -s default -vvv`
+- U ispisu bi se trebalo na kraju vidjeti `key OK`
+
+
+
+##### 2.1.3.2 Spajanje Postfix sa OpenDKIM
+
+Stvoriti direktorij u kojem će se postaviti Socket za komunikaciju Postfix <-> OpenDKIM:
 ```
-#TrustAnchorFile	/usr/share/dns/root.key
-Nameservers             127.0.0.1
-```
-
-
-sudo systemctl restart opendkim
-
-sudo opendkim-testkey -d mail-server.lab -s default -vvv
-
-
-
-
-Spajanje Postfix sa OpenDKIM
-
 sudo mkdir /var/spool/postfix/opendkim
 sudo chown opendkim:postfix /var/spool/postfix/opendkim
+```
 
-sudo nano /etc/opendkim.conf
+Uređivanje konfiguracije OpenDKIM-a:
+`sudo nano /etc/opendkim.conf`
 
 Dio sa socketima mora se promijniti u ovo:
 ```
@@ -510,16 +635,17 @@ Dio sa socketima mora se promijniti u ovo:
 Socket			local:/var/spool/postfix/opendkim/opendkim.sock
 ```
 
-sudo nano /etc/default/opendkim
 
-Zakomentirati stari SOCKER i staviti novi:
+`sudo nano /etc/default/opendkim`
+Zakomentirati stari SOCKET i staviti novi:
 ```
 #SOCKET=local:$RUNDIR/opendkim.sock
 SOCKET="local:/var/spool/postfix/opendkim/opendkim.sock" 
 ```
 
-sudo nano /etc/postfix/main.cf
 
+Upute Postfix-u da koristi OpenDKIM:
+`sudo nano /etc/postfix/main.cf`
 Na kraj dodati:
 ```
 # Milter configuration
@@ -529,59 +655,132 @@ smtpd_milters = local:opendkim/opendkim.sock
 non_smtpd_milters = $smtpd_milters
 ```
 
-sudo systemctl restart opendkim postfix
+Zatim je potrebno povono pokrenuti oba servisa:
+- `sudo systemctl restart opendkim`
+- `sudo systemctl restart postfix`
 
-### 7. Postavljanje Mail servera na Kali - za testiranje ispravnog rada Ubuntu Mail servera
 
-#### 7.1 Instalacija Postfixa (SMTP server)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### 2.2. Kali Linux
+
+#### 2.2.1 Postfix (SMTP server)
+
 Postavite hostname:
 - `sudo hostnamectl set-hostname kali-mail.lab`
 
 Urdite hostnames (statičku lokalnu DNS tablicu):
 - `sudo nano /etc/hosts`
-- Potrebno je dodati zapis: `192.168.100.10 kali-mail.lab` i `192.168.100.50   mail-server.lab`
+- Potrebno je dodati zapis:
+- - `192.168.100.10 kali-mail.lab`
 
-
+Instalacija Postfix-a:
 - `sudo apt update`
 - `sudo apt install postfix -y`
 
-Odabrati:
+Prilikom instalacije Postifix-a odabrati:
 - Opcija: `Internet Site`
 - System mail name: `kali-mail.lab`
 
-Provjera ako radi:
+Provjera ako Postfix servis radi:
 - `systemctl status postfix`
-sudo systemctl start postfix
-sudo systemctl restart postfix
+- Ponovo pokretanje (ponekad zatreba): 
+- - `systemctl stop postfix`
+- - `systemctl start postfix`
 
-sudo apt install mailutils -y
+Instaliranje `mailutils`, za slanje test mailova:
+- `sudo apt install mailutils -y`
 
-echo "Postfix radi" | mail -s "Test" kali
-sudo su -
-mail
-Unijeti broj: 1
-Trebao bi se vidjeti mail
 
-quit()
+#### 2.2.2 SPF
 
-#### 7.2 Instalacija Dovecot
+##### 2.2.2.1 Kreiranje SPF TXT zapisa
 
-sudo apt install dovecot-core dovecot-imapd -y
-sudo systemctl status dovecot
-sudo systemctl start dovecot
-sudo systemctl restart dovecot
+Instalacija BIND9 (to je lokalni DNS)
+- `sudo apt install bind9 -y`
 
-### 7.3 Kreiranje SPF provjere na Kali Linux Mail serveru
+Konfiguracija BIND9 zona:
 
-sudo apt install postfix-policyd-spf-python
+`sudo nano /etc/bind/named.conf.local`:
 
-sudo nano /etc/postfix/master.cf
+```
+zone "kali-mail.lab" {
+    type master;
+    file "/etc/bind/db.kali-mail.lab";
+};
+```
+
+Uređivanje DNS zapisa:
+- `sudo nano /etc/bind/db.kali-mail.lab`
+
+Ovdje se dodaje SPF TXT zapis:
+```
+;
+; BIND data file for local loopback interface
+;
+$TTL	604800
+@	IN	SOA	kali-mail.lab. root.kali-mail.lab. (
+			      2		; Serial
+			 604800		; Refresh
+			  86400		; Retry
+			2419200		; Expire
+			 604800 )	; Negative Cache TTL
+;
+@	IN	NS	kali-mail.lab.
+@	IN	A	192.168.100.10
+@	IN	TXT	"v=spf1 ip4:192.168.100.10 ~all"
+```
+
+Nakon promijene DNS zapisa, potrebno je ponovo pokrenuti BIND9 servis (Na kali Linux se taj servis naziva `named`).
+- `sudo systemctl restart named`
+- `sudo systemctl status named`
+
+
+Testiranje:
+`dig txt kali-mail.lab @127.0.0.1`:
+```
+;; ANSWER SECTION: kali-mail.lab. 604800 IN TXT "v=spf1 ip4:192.168.100.10 ~all"
+
+
+###### 2.2.2.2 Dodavanje SPF provjere dolaznim mailovima
+
+
+Instalacije skripte za provjeru SPF-a:
+- `sudo apt install postfix-policyd-spf-python`
+
+
+Uređivanje Postfix servisa:
+
+`sudo nano /etc/postfix/master.cf`
+
+Na kraj je potrebno dodati:
 ```
 policyd-spf unix - n n - 0 spawn user=policyd-spf argv=/usr/bin/policyd-spf
 ```
 
-sudo nano /etc/postfix/main.cf
+Uređivanje Postfix globalne konfiguracije:
 
+ `sudo nano /etc/postfix/main.cf`
+
+Potrebno je dodati na kraj:
 ```
 policyd-spf_time_limit = 3600
 smtpd_recipient_restrictions =
@@ -591,48 +790,316 @@ smtpd_recipient_restrictions =
    check_policy_service unix:private/policyd-spf
 ```
 
-sudo systemctl restart postfix
+Zatim je potrebno ponovo pokrenuti Postfix servis kako bi se primijenile promijene:
+- `sudo systemctl stop postfix`
+- `sudo systemctl start postfix`
+
+Sada će se u dolaznim mailovima raditi SPF provjera.
 
 
+##### 2.2.2.3 Dodavanje Ubuntu DNS servera
 
 Potrebno je na Kali Linux postaviti da može koristiti DNS od Ubuntu virtualnog stroja.
-Za to je potrebno otići u Kali Linux na postavke:
- - Ikonica Kali Linux gore lijevo -> Ikona za postavke -> Advanced Network Configuration -> Wired Conection 1 -> IPv4 Settings
- - - Method na: `Automatic (DHCP) addresses only
- - - DNS servers na: `192.168.100.50, 10.0.0.1`
+
+Na Kali je potrebno instalirati isti network manager kao i na ubuntu radi jednostavnosti:
+
+```
+sudo apt update
+sudo apt install systemd-resolved
+```
+Kada upita ako želimo promijeniti postojeći resolf.conf, odabrati opciju: Y
+
+```
+sudo systemctl enable --now systemd-resolved
+sudo ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+```
 
 
-sudo systemctl restart NetworkManager
+```
+sudo systemctl restart systemd-resolved
+```
+
+Treba identificirati naziv adaptera za unutarnju mrežu:
+`nmcli connection show`:
+```
+NAME                UUID                                  TYPE      DEVICE 
+Wired connection 1  78898a07-6637-3d3c-8e77-6bdbd7414be9  ethernet  eth0   
+Wired connection 2  12037b1a-e00e-32e5-8786-8ebf7814dd6a  ethernet  eth1
+```
+U ovom izlazu je to `Wired connection 2`.
 
 
-Sada ovo treba na ubuntu pisati:
-echo "Test SPF" | mail -s "SPF test" kali@kali-mail.lab
+Zatim je potrebno postaviti da se za `.lab` domenu koristi lokalni DNS od Ubuntu.
+```
+sudo nmcli connection modify "Wired connection 2" ipv4.ignore-auto-dns yes
+sudo nmcli connection modify "Wired connection 2" ipv4.dns "192.168.100.50"
+sudo nmcli connection modify "Wired connection 2" ipv4.dns-search "~lab"
+sudo nmcli connection down "Wired connection 2"
+sudo nmcli connection up "Wired connection 2"
+```
 
-Dobiveni mail na kali (samo se unese komanda `mail` da se vide mailovi):
+Provjera ako se primjenilo:
+- `resolvectl status`
+
+Primjer ispravnog izlaza:
+```
+Global
+         Protocols: +LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+  resolv.conf mode: stub
+
+Link 2 (eth0)
+    Current Scopes: DNS LLMNR/IPv4 LLMNR/IPv6
+         Protocols: +DefaultRoute +LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+Current DNS Server: 10.0.0.1
+       DNS Servers: 10.0.0.1
+     Default Route: yes
+
+Link 3 (eth1)
+    Current Scopes: DNS LLMNR/IPv4 LLMNR/IPv6
+         Protocols: -DefaultRoute +LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+Current DNS Server: 192.168.100.50
+       DNS Servers: 192.168.100.50
+        DNS Domain: ~lab
+     Default Route: no
+```
+
+
+**Testiranje rada razdvojenih DNS servera (split DNS):
+
+Na Kali Linux treba raditi:
+```
+ping kali.org
+ping mail-server.lab
+```
+
+Na Ubuntu treba raditi:
+```
+ping kali.org
+ping kali-mail.lab
+```
+
+Ako nešto ne radi, osigurajte da su se ispravno proveli koraci o postavljanju lokalih DNS servera...
+
+##### 2.2.2.4 Testiranje rada SPF-a na oba Mail servera
+
+Sada kada su lokalni DNS serveri spremni, može se isprobati rad SPF-a.
+
+
+**Ubuntu šalje, Kali prima**
+
+Ovdje se testira ako Ubuntu ispravno poslužuje DNS TXT zapis za SPF i ako Kali ispravno radi provjeru SPF-a.
+
+Na Ubuntu je potrebno poslati mail prema Kali ovako:
+- `echo "Test SPF" | mail -s "SPF test" kali@kali-mail.lab`
+
+Dobiveni mail na Kali sadrži (samo se unese komanda `mail` da se vide mailovi):
 ```
 Received-SPF: Pass (mailfrom) identity=mailfrom; client-ip=192.168.100.50; helo=mail-server.lab; envelope-from=filip@mail-server.lab; receiver=kali-mail.lab
 ```
 
-Time se potvrdilo da radi SPF na Ubuntu.
 
-Sada idemo potvrditi da radi DKIM.
-
+**Ubuntu šalje, Kali prima**
 
 
-sudo apt install opendkim opendkim-tools -y
-sudo gpasswd -a postfix opendkim
+Na Kali je potrebno poslati mail prema Ubuntu ovako (potrebno je zamijeniti `filip` s odgovarajućim korisnikom):
+- `echo "Test SPF" | mail -s "SPF test" filip@mail-server.lab`
 
-sudo nano /etc/opendkim.conf
+Dobiveni mail na Ubuntu sadrži (samo se unese komanda `mail` da se vide mailovi):
 ```
-Mode                    v
-Socket                  local:/var/spool/postfix/opendkim/opendkim.sock
+Received-SPF: Pass (mailfrom) identity=mailfrom; client-ip=192.168.100.10; helo=kali-mail.lab; envelope-from=kali@kali-mail.lab; receiver=mail-server.lab
 ```
 
+Time se potvrdilo da radi SPF na Ubuntu i na Kali Linux.
+
+
+
+
+#### 2.2.3 DKIM
+##### 2.2.3.1  DKIM instalacija i konfiguracija
+
+
+Instalacija alata za DKIM:
+- `sudo apt install opendkim opendkim-tools -y`
+
+Dodaje korisnika postfix u grupu opendkim (potrebno zas ispravni rad):
+- `sudo gpasswd -a postfix opendkim`
+
+
+Konfiguriranje OpenDKIM-a:
+`sudo nano /etc/opendkim.conf`:
+
+Potrebno je odkomentirati Logwhy i postaviti na yes:
+```
+Logwhy yes
+```
+
+Ovaj dio urediti da izgleda ovako:
+```
+Canonicalization        relaxed/simple
+Mode                    sv
+SubDomains              no
+```
+
+Ispod SubDomains je potrebno dodati:
+```
+AutoRestart         yes
+AutoRestartRate     10/1M
+Background          yes
+DNSTimeout          5
+SignatureAlgorithm  rsa-sha256
+```
+
+
+Na kraju je još potrebno ovdje dodati:
+```
+Nameservers             127.0.0.53
+```
+
+Ne smije se dva puta pojavljivati zapis Nameservers, stoga je potrebno zakomentirati sve ostale Nameservers zapise...
+
+I zakomentirati `TrustAnchorFile`:
+```
+#TrustAnchorFile                /usr/share/dns/root.key
+```
+
+Na čisti kraj dodati:
+
+```
+# Map domains in From addresses to keys used to sign messages
+KeyTable           refile:/etc/opendkim/key.table
+SigningTable       refile:/etc/opendkim/signing.table
+
+# Hosts to ignore when verifying signatures
+ExternalIgnoreList  /etc/opendkim/trusted.hosts
+
+# A set of internal hosts whose mail should be signed
+InternalHosts       /etc/opendkim/trusted.hosts
+```
+
+
+
+##### 2.2.3.2  DKIM ključevi
+
+Sada je potrebno kreirati ključeve i tablice:
+```
+sudo mkdir /etc/opendkim
+sudo mkdir /etc/opendkim/keys
+sudo chown -R opendkim:opendkim /etc/opendkim
+sudo chmod go-rw /etc/opendkim/keys
+```
+
+`sudo nano /etc/opendkim/signing.table`:
+```
+*@kali-mail.lab default._domainkey.kali-mail.lab
+*@*.kali-mail.lab default._domainkey.kali-mail.lab
+```
+
+`sudo nano /etc/opendkim/key.table`:
+```
+default._domainkey.kali-mail.lab kali-mail.lab:default:/etc/opendkim/keys/kali-mail.lab/default.private
+```
+
+`sudo nano /etc/opendkim/trusted.hosts`:
+```
+127.0.0.1
+::1
+localhost
+.kali-mail.lab
+```
+
+
+Kreiranje javnog i privatnog ključa:
+
+```
+sudo mkdir /etc/opendkim/keys/kali-mail.lab
+sudo opendkim-genkey -b 2048 -d kali-mail.lab -D /etc/opendkim/keys/kali-mail.lab -s default -v
+sudo chown opendkim:opendkim /etc/opendkim/keys/kali-mail.lab/default.private
+sudo chmod 600 /etc/opendkim/keys/kali-mail.lab/default.private
+```
+
+
+Objavljivanje javnog ključa:
+- `sudo cat /etc/opendkim/keys/kali-mail.lab/default.txt`
+
+Iskopirati ovaj dio:
+```
+default._domainkey      IN      TXT     ( "v=DKIM1; h=sha256; k=rsa; "
+          "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3EdIofls69BWoMAkeMDpgD85+uIfX825UaSFZKOBHeioJICWVvqf51lEtoKBQ1Prv/RlvsS9yg8zYrxa/kco3vt7ELOlIuVkA3RQbpxP5V//Apw2iw3iMOSe4QWcqdV7wnYkyZ4Eeaj8upMeHDhHMR8ZE5DbZvFddm10q7bTjvsV0wYBGWucstFqeFMjyNOTbDHpIX9cGT0j8P"
+          "PgIQIVvs+8OwWvTy4ldEmfGiV6OodxwStNtCjzOneNvYqv6+HN3elT5OWs9l/3G8dtq5flKijsNJoNWEgcCHPoC171N4HA6NVf6c+vQrvET4d7oz2YYhVKyB6UkO1Q9YQ58uTY+wIDAQAB" )
+```
+
+
+Sada je potrebno urediti DNS zapise u BIND9:
+`sudo nano /etc/bind/db.kali-mail.lab`:
+
+Treba ovako izgledati (Serial povećati za 1, ukloniti razmake u vrijednosti DKIM TXT + razdvojiti stringove jer je max 255 znaka po stringu, sve u jednoj liniji OBAVEZNO):
+
+```
+;
+; BIND data file for local loopback interface
+;
+$TTL	604800
+@	IN	SOA	kali-mail.lab. root.kali-mail.lab. (
+			      3		; Serial
+			 604800		; Refresh
+			  86400		; Retry
+			2419200		; Expire
+			 604800 )	; Negative Cache TTL
+;
+@	IN	NS	kali-mail.lab.
+@	IN	A	192.168.100.10
+@	IN	TXT	"v=spf1 ip4:192.168.100.10 ~all"
+
+default._domainkey IN TXT ("v=DKIM1;h=sha256;k=rsa;" "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3EdIofls69BWoMAkeMDpgD85+uIfX825UaSFZKOBHeioJICWVv" "qf51lEtoKBQ1Prv/RlvsS9yg8zYrxa/kco3vt7ELOlIuVkA3RQbpxP5V//Apw2iw3iMOSe4QWcqdV7wnYkyZ4Eeaj8upMeHDhHMR8ZE5DbZvFddm10q7bTjvsV0wYBGWucstFqeFMjyNOTbDHpIX9cGT0j8P" "PgIQIVvs+8OwWvTy4ldEmfGiV6OodxwStNtCjzOneNvYqv6+HN3elT5OWs9l/3G8dtq5flKijsNJoNWEgcCHPoC171N4HA6NVf6c+vQrvET4d7oz2YYhVKyB6UkO1Q9YQ58uTY+wIDAQAB")
+
+```
+
+Zatim restart BIND9:
+- `sudo systemctl restart named`
+- `sudo systemctl status named`
+
+
+
+Potrebno je ponovo pokrenuti opendkim servis:
+- `sudo systemctl restart opendkim`
+
+
+Testiranje opendkim ključeva:
+-`sudo opendkim-testkey -d kali-mail.lab -s default -vvv`
+- U ispisu bi se trebalo na kraju vidjeti `key OK`
+
+
+
+##### 2.2.3.3 Spajanje Postfix sa OpenDKIM
+
+Stvoriti direktorij u kojem će se postaviti Socket za komunikaciju Postfix <-> OpenDKIM:
+```
 sudo mkdir -p /var/spool/postfix/opendkim
 sudo chown opendkim:postfix /var/spool/postfix/opendkim
+```
+
+Uređivanje konfiguracije OpenDKIM-a:
+`sudo nano /etc/opendkim.conf`
+
+Dio sa socketima mora se promijniti u ovo:
+```
+#Socket			local:/run/opendkim/opendkim.sock
+#Socket			inet:8891@localhost
+#Socket			inet:8891
+Socket			local:/var/spool/postfix/opendkim/opendkim.sock
+```
+
+`sudo nano /etc/default/opendkim`:
+Zakomentirati stari SOCKET i staviti novi:
+```
+#SOCKET=local:$RUNDIR/opendkim.sock
+SOCKET="local:/var/spool/postfix/opendkim/opendkim.sock" 
+```
 
 
-sudo nano /etc/postfix/main.cf
+Upute Postfix-u da koristi OpenDKIM:
+`sudo nano /etc/postfix/main.cf`
+Na kraj dodati:
 ```
 # Milter configuration
 milter_default_action = accept
@@ -641,19 +1108,35 @@ smtpd_milters = local:opendkim/opendkim.sock
 non_smtpd_milters = $smtpd_milters
 ```
 
-sudo nano /etc/default/opendkim
+Zatim je potrebno povono pokrenuti oba servisa:
+- `sudo systemctl restart opendkim`
+- `sudo systemctl restart postfix`
 
-Zakomentirati stari SOCKER i staviti novi:
+
+##### 2.2.3.4 Testiranje DKIM
+
+**Ubuntu šalje, Kali prima*
+
+Na Ubuntu: `echo "Test DKIM" | mail -s "DKIM test" kali@kali-mail.lab`
+Kali prima:
 ```
-#SOCKET=local:$RUNDIR/opendkim.sock
-SOCKET="local:/var/spool/postfix/opendkim/opendkim.sock" 
+Authentication-Results: kali-mail.lab;
+        dkim=pass (2048-bit key; unprotected) header.d=mail-server.lab header.i=@mail-server.lab header.a=rsa-sha256 header.s=default header.b=DKHQeWjg;
+        dkim-atps=neutral
 ```
 
 
-treba dodati NAMESERVERS u postavke od opendkim conf.. treba sve to opisati TODO
+**Ubuntu šalje, Kali prima*
 
-sudo systemctl restart opendkim
-sudo systemctl restart postfix
+Na Kali (paziti da se postavi točan korisnik): `echo "Test DKIM" | mail -s "DKIM test" filip@mail-server.lab`
+Ubuntu prima:
+```
+Authentication-Results: mail-server.lab;
+	dkim=pass (2048-bit key; unprotected) header.d=kali-mail.lab header.i=@kali-mail.lab header.a=rsa-sha256 header.s=default header.b=N0RyYhr7;
+	dkim-atps=neutral
+```
+
+
 
 
 IZVOR:
