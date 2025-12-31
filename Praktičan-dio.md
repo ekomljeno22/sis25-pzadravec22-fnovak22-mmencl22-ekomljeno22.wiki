@@ -758,7 +758,7 @@ Testiranje:
 `dig txt kali-mail.lab @127.0.0.1`:
 ```
 ;; ANSWER SECTION: kali-mail.lab. 604800 IN TXT "v=spf1 ip4:192.168.100.10 ~all"
-
+```
 
 ###### 2.2.2.2 Dodavanje SPF provjere dolaznim mailovima
 
