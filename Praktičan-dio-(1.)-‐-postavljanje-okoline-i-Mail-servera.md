@@ -1,3 +1,4 @@
+# Praktičan dio
 ## 1. Postavljanje virtualne okoline
 
 ### 1.1 Preuzimanje programa i datoteka
@@ -1128,6 +1129,17 @@ Kali prima:
 Authentication-Results: kali-mail.lab;
         dkim=pass (2048-bit key; unprotected) header.d=mail-server.lab header.i=@mail-server.lab header.a=rsa-sha256 header.s=default header.b=DKHQeWjg;
         dkim-atps=neutral
+
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=mail-server.lab;
+        s=default; t=1767203633;
+        bh=+qlNhYuQiot52MMJ53YSV0rt4q35P6JeHyKLUgbd7Ek=;
+        h=Subject:To:Date:From:From;
+        b=l/p/QVpjTx5cRGuozDDq2aWlkQlX996lOSoweipDZMfcFnug3DnHQXYe4UGg/ip+4
+         li96BtO2iNto1ulQmc3SdF6cqVkWUakn8fYu/ZsG44BZgFXbBIZhVYC69pzDetIlvG
+         W7BUM2+HNiNUfuw+CtolSxZBFCoWNOCLN087O3kOPeO2mvaFVpm3Q+VL6VY+nB4/HU
+         WC3m8rZ9rzuXWlogDBqj2IyVMS0jCGmYDvKGmsJWNxm1tuhseekE7kXEScb81Y84Ym
+         jZ1WIA4lZKrjyam2/j+XgMa8YRV9FNueKdJCikHopRxM+STGBP2RYr3mql89o148V3
+         KXb6QJtkGrWgQ==
 ```
 
 
@@ -1140,6 +1152,17 @@ Ubuntu prima:
 Authentication-Results: mail-server.lab;
 	dkim=pass (2048-bit key; unprotected) header.d=kali-mail.lab header.i=@kali-mail.lab header.a=rsa-sha256 header.s=default header.b=N0RyYhr7;
 	dkim-atps=neutral
+
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=kali-mail.lab;
+	s=default; t=1767202638;
+	bh=+qlNhYuQiot52MMJ53YSV0rt4q35P6JeHyKLUgbd7Ek=;
+	h=Subject:To:Date:From:From;
+	b=N0RyYhr70feoJ+wxpC5GhcoE91hr5dRA0r30N5lDp9RUbEUmi/JCEUTY4z2SNJtMd
+	 vnXJVhjvzikbbEm0/xQXDOojOmXXV1Nh06j1lTap2OrdA1gtW/ecn9Nd22qKyKCSA6
+	 NJ+afycP8Ao9jAjxQhqAG5lHt8Kj2uB51Gn4Vv6QFAkZRw9S5LcoGo2Rmuei8TSZ1m
+	 4obK+uKZpxrj2B2bpxmcdwJo0yUwIHxGo/xHEofridDetox+IM/xq6ogbpzLE7QdKA
+	 qaxDZYK1ON+LJMIG1xSJ/owxor1MxBxsZWYxOUNWCgpkHRSy/2dCUHTY4iKy/yqk66
+	 gYHnMF+r/0LZw==
 ```
 
 
