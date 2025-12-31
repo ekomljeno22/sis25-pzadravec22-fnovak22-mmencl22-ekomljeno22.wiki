@@ -1,4 +1,3 @@
-# Praktičan dio
 ## 1. Postavljanje virtualne okoline
 
 ### 1.1 Preuzimanje programa i datoteka
