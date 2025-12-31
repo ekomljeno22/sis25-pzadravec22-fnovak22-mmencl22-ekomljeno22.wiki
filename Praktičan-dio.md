@@ -1144,5 +1144,9 @@ Authentication-Results: mail-server.lab;
 
 
 
-IZVOR:
+IZVORI:
 https://www.linkedin.com/pulse/how-build-your-own-email-server-ubuntu-part-4-liviu-gelca-gda0e
+https://askubuntu.com/questions/965343/enabling-and-disabling-network-card-through-commandline
+https://serverfault.com/questions/1021262/whats-the-right-way-to-enter-dkim-string-into-bind-zone-file
+https://stackoverflow.com/questions/43720476/setting-up-dkim-setup-dns-zone-syntax-error-on-bind-in-ubuntu
+https://support.dnsimple.com/articles/txt-record-format/
