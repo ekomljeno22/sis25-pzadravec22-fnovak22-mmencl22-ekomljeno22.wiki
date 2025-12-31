@@ -1123,6 +1123,7 @@ Zatim je potrebno povono pokrenuti oba servisa:
 **Ubuntu šalje, Kali prima**
 
 Na Ubuntu: `echo "Test DKIM" | mail -s "DKIM test" kali@kali-mail.lab`
+
 Kali prima:
 ```
 Authentication-Results: kali-mail.lab;
@@ -1134,6 +1135,7 @@ Authentication-Results: kali-mail.lab;
 **Ubuntu šalje, Kali prima**
 
 Na Kali (paziti da se postavi točan korisnik): `echo "Test DKIM" | mail -s "DKIM test" filip@mail-server.lab`
+
 Ubuntu prima:
 ```
 Authentication-Results: mail-server.lab;
@@ -1145,8 +1147,8 @@ Authentication-Results: mail-server.lab;
 
 
 IZVORI:
-https://www.linkedin.com/pulse/how-build-your-own-email-server-ubuntu-part-4-liviu-gelca-gda0e
-https://askubuntu.com/questions/965343/enabling-and-disabling-network-card-through-commandline
-https://serverfault.com/questions/1021262/whats-the-right-way-to-enter-dkim-string-into-bind-zone-file
-https://stackoverflow.com/questions/43720476/setting-up-dkim-setup-dns-zone-syntax-error-on-bind-in-ubuntu
-https://support.dnsimple.com/articles/txt-record-format/
+- https://www.linkedin.com/pulse/how-build-your-own-email-server-ubuntu-part-4-liviu-gelca-gda0e
+- https://askubuntu.com/questions/965343/enabling-and-disabling-network-card-through-commandline
+- https://serverfault.com/questions/1021262/whats-the-right-way-to-enter-dkim-string-into-bind-zone-file
+- https://stackoverflow.com/questions/43720476/setting-up-dkim-setup-dns-zone-syntax-error-on-bind-in-ubuntu
+- https://support.dnsimple.com/articles/txt-record-format/
