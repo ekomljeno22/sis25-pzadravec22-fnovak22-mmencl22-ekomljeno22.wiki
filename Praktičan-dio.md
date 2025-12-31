@@ -869,7 +869,7 @@ Current DNS Server: 192.168.100.50
 ```
 
 
-**Testiranje rada razdvojenih DNS servera (split DNS):
+**Testiranje rada razdvojenih DNS servera (split DNS)**:
 
 Na Kali Linux treba raditi:
 ```
