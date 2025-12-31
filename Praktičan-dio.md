@@ -1115,7 +1115,7 @@ Zatim je potrebno povono pokrenuti oba servisa:
 
 ##### 2.2.3.4 Testiranje DKIM
 
-**Ubuntu šalje, Kali prima*
+**Ubuntu šalje, Kali prima**
 
 Na Ubuntu: `echo "Test DKIM" | mail -s "DKIM test" kali@kali-mail.lab`
 Kali prima:
@@ -1126,7 +1126,7 @@ Authentication-Results: kali-mail.lab;
 ```
 
 
-**Ubuntu šalje, Kali prima*
+**Ubuntu šalje, Kali prima**
 
 Na Kali (paziti da se postavi točan korisnik): `echo "Test DKIM" | mail -s "DKIM test" filip@mail-server.lab`
 Ubuntu prima:
