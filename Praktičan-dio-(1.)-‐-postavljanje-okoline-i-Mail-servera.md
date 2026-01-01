@@ -443,7 +443,7 @@ Zatim je potrebno postaviti da se za `.lab` domenu koristi lokalni DNS od Kali L
 
 ```
 sudo nmcli connection modify "profile-enp0s8" ipv4.ignore-auto-dns yes
-sudo nmcli connection modify "profile-enp0s8" ipv4.dns "192.168.100.10"
+sudo nmcli connection modify "profile-enp0s8" ipv4.dns "127.0.0.1,192.168.100.10"
 sudo nmcli connection modify "profile-enp0s8" ipv4.dns-search "~lab"
 sudo nmcli connection down "profile-enp0s8"
 sudo nmcli connection up "profile-enp0s8"
@@ -621,7 +621,7 @@ Testiranje opendkim ključeva:
 
 
 
-##### 2.1.3.2 Spajanje Postfix sa OpenDKIM
+##### 2.1.3.3 Spajanje Postfix sa OpenDKIM
 
 Stvoriti direktorij u kojem će se postaviti Socket za komunikaciju Postfix <-> OpenDKIM:
 ```
@@ -663,6 +663,116 @@ non_smtpd_milters = $smtpd_milters
 Zatim je potrebno povono pokrenuti oba servisa:
 - `sudo systemctl restart opendkim`
 - `sudo systemctl restart postfix`
+
+
+
+
+
+
+##### 2.1.4 DMARC
+######  2.1.4.1 OpenDMARC instalacija i konfiguracija
+
+
+Instaliranje MySQL (server i klijent):
+```
+sudo apt update
+sudo apt install mysql-server mysql-client -y
+```
+
+Instaliranje OpenDMARC:
+- `sudo apt install opendmarc -y`
+
+Kada se pojavi prozor u kojem traži odabir:
+- Configure database? -> YES
+- Password? -> ostaviti prazno (random password) -> OK
+- Password za administratora? -> ostaviti prazno (random password) -> OK
+
+Korisno je postaviti auto-start kod pokretanja (virtualnog) stroja:
+- `sudo systemctl enable opendmarc`
+
+
+Sada je potrebno urediti OpenDMARC konfiguracijsku datoteku:
+- `sudo nano /etc/opendmarc.conf`
+
+
+AuthservID postaviti na OpenDMARC:
+```
+AuthservID OpenDMARC
+```
+
+Dodati još:
+```
+TrustedAuthservIDs mail-server.lab
+```
+
+Zakomentirati stari socker i dodati novi:
+```
+#Socket local:/var/run/opendmarc/opendmarc.sock
+Socket local:/var/spool/postfix/opendmarc/opendmarc.sock
+```
+
+Na kraj dodati:
+```
+RequiredHeaders true
+SPFSelfValidate true
+```
+
+
+
+
+Potrebno je još dodati direktorij za socket file i urediti prava pristupa:
+```
+sudo mkdir -p /var/spool/postfix/opendmarc
+sudo chown opendmarc:opendmarc /var/spool/postfix/opendmarc -R
+sudo chmod 750 /var/spool/postfix/opendmarc/ -R
+sudo adduser postfix opendmarc
+```
+
+Restart OpenDMARC da se primijene promijene:
+- `sudo systemctl restart opendmarc`
+
+
+######  2.1.4.2 Spajanje Postfix-a s OpenDMARC
+
+
+Potrebno je urediti konfiguracijsku datoteku Postfix-a:
+- `sudo nano /etc/postfix/main.cf`
+
+Liniju `smtpd_milters = local:opendkim/opendkim.sock` treba promijeniti u:
+ - `smtpd_milters = local:opendkim/opendkim.sock, local:opendmarc/opendmarc.sock`
+
+Ponovo pokretanje Postfix-a, kako bi se primijenile promijene:
+- `sudo systemctl restart postfix`
+
+Kasnije kada se postavi Kali virtualni stroj i njegov mail server, tada će se testirati rad OpenDMARC-a na Ubuntu.
+
+
+######  2.1.4.3 Dodavanje DMARC DNS TXT zapisa
+
+Kako bi ispravno se testirao DMARC na Ubuntu, potrebno je dodati DMARC DNS TXT zapis u `kali-mail.lab` domenu.
+
+Postavit će se slanje agregiranih i forenzičkih izvještaja na novog korisnika:
+- `sudo adduser reports`
+
+
+Uređivanje DNS zapisa:
+- `sudo nano /etc/bind/db.mail-server.lab`
+
+
+Potrebno je `Serial` povećati za 1 i na kraj dodati novi DNS TXT zapis
+```
+_dmarc IN TXT "v=DMARC1; p=quarantine; rua=mailto:reports@mail-server.lab; ruf=mailto:reports@mail-server.lab; fo=1"
+```
+
+Na kraju je potrebno ponovo pokrenuti BIND9 servis:
+- `sudo systemctl restart bind9`
+
+
+
+
+
+
+
 
 
 
@@ -837,7 +947,7 @@ U ovom izlazu je to `Wired connection 2`.
 Zatim je potrebno postaviti da se za `.lab` domenu koristi lokalni DNS od Ubuntu.
 ```
 sudo nmcli connection modify "Wired connection 2" ipv4.ignore-auto-dns yes
-sudo nmcli connection modify "Wired connection 2" ipv4.dns "192.168.100.50"
+sudo nmcli connection modify "Wired connection 2" ipv4.dns "127.0.0.1,192.168.100.50"
 sudo nmcli connection modify "Wired connection 2" ipv4.dns-search "~lab"
 sudo nmcli connection down "Wired connection 2"
 sudo nmcli connection up "Wired connection 2"
@@ -903,7 +1013,7 @@ Received-SPF: Pass (mailfrom) identity=mailfrom; client-ip=192.168.100.50; helo=
 ```
 
 
-**Ubuntu šalje, Kali prima**
+**Kali šalje, Ubuntu prima**
 
 
 Na Kali je potrebno poslati mail prema Ubuntu ovako (potrebno je zamijeniti `filip` s odgovarajućim korisnikom):
@@ -1165,6 +1275,154 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=kali-mail.lab;
 	 gYHnMF+r/0LZw==
 ```
 
+##### 2.2.4 DMARC
+######  2.2.4.1 OpenDMARC instalacija i konfiguracija
+
+
+Pokretanje MySQL (več je po defaultu instalirano na Kali):
+```
+sudo systemctl start mysql
+sudo systemctl status mysql
+
+```
+Instaliranje OpenDMARC:
+- `sudo apt install opendmarc -y`
+
+Kada se pojavi prozor u kojem traži odabir:
+- Configure database? -> YES
+- Password? -> ostaviti prazno (random password) -> OK
+- Password za administratora? -> ostaviti prazno (random password) -> OK
+
+Korisno je postaviti auto-start kod pokretanja (virtualnog) stroja:
+- `sudo systemctl enable opendmarc`
+
+
+Sada je potrebno urediti OpenDMARC konfiguracijsku datoteku:
+- `sudo nano /etc/opendmarc.conf`
+
+
+AuthservID postaviti na OpenDMARC:
+```
+AuthservID OpenDMARC
+```
+
+Dodati još:
+```
+TrustedAuthservIDs mail-server.lab
+```
+
+Zakomentirati stari socker i dodati novi:
+```
+#Socket local:/var/run/opendmarc/opendmarc.sock
+Socket local:/var/spool/postfix/opendmarc/opendmarc.sock
+```
+
+Na kraj dodati:
+```
+RequiredHeaders true
+SPFSelfValidate true
+```
+
+
+Potrebno je još dodati direktorij za socket file i urediti prava pristupa:
+```
+sudo mkdir -p /var/spool/postfix/opendmarc
+sudo chown opendmarc:opendmarc /var/spool/postfix/opendmarc -R
+sudo chmod 750 /var/spool/postfix/opendmarc/ -R
+sudo adduser postfix opendmarc
+```
+
+Restart OpenDMARC da se primijene promijene:
+- `sudo systemctl restart opendmarc`
+
+
+######  2.2.4.2 Spajanje Postfix-a s OpenDMARC
+
+
+Potrebno je urediti konfiguracijsku datoteku Postfix-a:
+- `sudo nano /etc/postfix/main.cf`
+
+Liniju `smtpd_milters = local:opendkim/opendkim.sock` treba promijeniti u:
+ - `smtpd_milters = local:opendkim/opendkim.sock, local:opendmarc/opendmarc.sock`
+
+Ponovo pokretanje Postfix-a, kako bi se primijenile promijene:
+- `sudo systemctl restart postfix`
+
+
+###### 2.2.4.3 DMARC DNS TXT zapis
+
+Kako bi ispravno se testirao DMARC na Ubuntu, potrebno je dodati DMARC DNS TXT zapis u `kali-mail.lab` domenu.
+
+Urešivanje DNS zapisa:
+- `sudo nano /etc/bind/db.kali-mail.lab`
+
+
+Potrebno je `Serial` povećati za 1 i na kraj dodati novi DNS TXT zapis
+```
+_dmarc IN TXT "v=DMARC1; p=quarantine; rua=mailto:kali@kali-mail.lab; ruf=mailto:kali@kali-mail.lab; fo=1"
+
+```
+
+Na kraju je potrebno ponovo pokrenuti BIND9 servis:
+- `sudo systemctl restart named`
+
+
+
+
+
+
+
+
+
+
+
+## 3. Testiranje OpenDMARC
+
+
+
+Na Kali Linux se šalje ispravni email:
+- `echo "Test DMARC" | mail -s "DMARC test" filip@mail-server.lab`
+
+
+Ako ne radi slanje mailovau, provjerite da IP adrese nisu nestale s mrežnih sučelja pomoću `ip a`.
+Ako jesu, tada se može isprobati:
+- Na Kali: `sudo ip addr add 192.168.100.10/24 dev eth1` + `sudo systemctl restart NetworkManager`
+- Na Ubuntu: Provjera ručno postavljanje statične IP adrese preko GUI + `sudo systemctl restart NetworkManager`
+
+Također provjerite da na oba virtualna stroja radi:
+- `sudo systemctl status postfix`
+- `sudo systemctl status opendkim`
+
+I ako na Ubuntu radi:
+- `sudo systemctl status opendmarc`
+
+
+Ako provjere padaju:
+- Ubuntu: `sudo systemctl status bind9`
+- Kali: `sudo systemctl status named`
+
+
+
+Ako sve radi, u mailu se može vidjeti informacija o DMARC provjeri:
+```
+Authentication-Results: OpenDMARC; dmarc=pass (p=none dis=none) header.from=kali-mail.lab
+```
+
+
+
+**Izvještaji**
+
+Ovdje će se pokušati poslati spoofani email koji bi trebao pasti DMARC provjeru i tada bi se trebali kreirati izvještaji.
+
+Na Kali:
+- `echo "Ovo je test za DMARC." | mail -s "DMARC test" -r alice@mail-server.lab bob@mail-server.lab`
+
+
+Na Ubuntu:
+- `su - bob`
+
+
+
 
 
 
@@ -1174,3 +1432,6 @@ IZVORI:
 - https://serverfault.com/questions/1021262/whats-the-right-way-to-enter-dkim-string-into-bind-zone-file
 - https://stackoverflow.com/questions/43720476/setting-up-dkim-setup-dns-zone-syntax-error-on-bind-in-ubuntu
 - https://support.dnsimple.com/articles/txt-record-format/
+- https://blog.matrixpost.net/set-up-dmarc-for-postfix-on-ubuntu/
+- https://www.linuxbabe.com/mail-server/create-dmarc-record
+- https://www.server-world.info/en/note?os=CentOS_Stream_9&p=dns&f=10
