@@ -1513,7 +1513,7 @@ Authentication-Results: OpenDMARC; dmarc=fail (p=quarantine dis=none) header.fro
 
 
 
-IZVORI:
+## 4. IZVORI
 - https://www.linkedin.com/pulse/how-build-your-own-email-server-ubuntu-part-4-liviu-gelca-gda0e
 - https://askubuntu.com/questions/965343/enabling-and-disabling-network-card-through-commandline
 - https://serverfault.com/questions/1021262/whats-the-right-way-to-enter-dkim-string-into-bind-zone-file
