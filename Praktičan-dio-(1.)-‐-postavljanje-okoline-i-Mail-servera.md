@@ -421,7 +421,7 @@ smtpd_recipient_restrictions =
 
 Zatim je potrebno ponovo pokrenuti Postfix servis kako bi se primijenile promijene:
 - `sudo systemctl stop postfix`
-- `sudo systemctl stop postfix`
+- `sudo systemctl start postfix`
 
 Sada će se u dolaznim mailovima raditi SPF provjera.
 
@@ -443,7 +443,7 @@ Zatim je potrebno postaviti da se za `.lab` domenu koristi lokalni DNS od Kali L
 
 ```
 sudo nmcli connection modify "profile-enp0s8" ipv4.ignore-auto-dns yes
-sudo nmcli connection modify "profile-enp0s8" ipv4.dns "127.0.0.1,192.168.100.10"
+sudo nmcli connection modify "profile-enp0s8" ipv4.dns "192.168.100.10"
 sudo nmcli connection modify "profile-enp0s8" ipv4.dns-search "~lab"
 sudo nmcli connection down "profile-enp0s8"
 sudo nmcli connection up "profile-enp0s8"
@@ -790,11 +790,6 @@ Na kraju je potrebno ponovo pokrenuti BIND9 servis:
 
 
 
-
-
-
-
-
 ### 2.2. Kali Linux
 
 #### 2.2.1 Postfix (SMTP server)
@@ -947,7 +942,7 @@ U ovom izlazu je to `Wired connection 2`.
 Zatim je potrebno postaviti da se za `.lab` domenu koristi lokalni DNS od Ubuntu.
 ```
 sudo nmcli connection modify "Wired connection 2" ipv4.ignore-auto-dns yes
-sudo nmcli connection modify "Wired connection 2" ipv4.dns "127.0.0.1,192.168.100.50"
+sudo nmcli connection modify "Wired connection 2" ipv4.dns "192.168.100.50"
 sudo nmcli connection modify "Wired connection 2" ipv4.dns-search "~lab"
 sudo nmcli connection down "Wired connection 2"
 sudo nmcli connection up "Wired connection 2"
@@ -1379,6 +1374,91 @@ Na kraju je potrebno ponovo pokrenuti BIND9 servis:
 ## 3. Testiranje OpenDMARC
 
 
+### 3.1 Mala izmjena u DNS konfiguraciji
+Prije testiranja slanja mailova, potrebno je izmjeniti BIND DNS servere na oba virtualna stroja jer se stvara mali problem gdje virtualni stroj nezna za svoju domenu. To će se riješiti na način da se forwarda DNS promet drugom DNS-u.
+
+
+**Ubuntu**
+
+`sudo nano /etc/bind/named.conf.local`:
+
+Mora izgledati ovako:
+```
+zone "mail-server.lab" {
+    type master;
+    file "/etc/bind/db.mail-server.lab";
+};
+
+zone "kali-mail.lab" {
+    type forward;
+    forwarders { 192.168.100.10; };
+};
+```
+
+`sudo nano /etc/bind/named.conf.options`:
+
+Mora izgledati ovako:
+```
+options {
+        directory "/var/cache/bind";
+        dnssec-validation no;
+        allow-query { 127.0.0.1; 192.168.100.0/24; };
+        allow-recursion { 127.0.0.1; 192.168.100.0/24; };
+        listen-on { 127.0.0.1; 192.168.100.50; };
+        recursion yes;
+        forwarders { 192.168.100.10; };
+        forward only;
+};
+
+```
+
+Na kraju je potrebno restartati BIND DNS server:
+- `sudo systemctl restart bind9`
+
+
+**Kali Linux**
+
+
+`sudo nano /etc/bind/named.conf.local`:
+
+Mora izgledati ovako:
+```
+zone "kali-mail.lab" {
+    type master;
+    file "/etc/bind/db.kali-mail.lab";
+};
+
+zone "mail-server.lab" {
+    type forward;
+    forwarders { 192.168.100.50; };
+};
+```
+
+`sudo nano /etc/bind/named.conf.options`:
+
+Mora izgledati ovako:
+```
+options {
+        directory "/var/cache/bind";
+        allow-query {127.0.0.1; 192.168.100.0/24; };
+        listen-on {127.0.0.1; 192.168.100.10; };
+        allow-recursion { 127.0.0.1; 192.168.100.0/24; };
+        recursion yes;
+        forwarders { 192.168.100.50; };
+        forward only;
+        dnssec-validation no;
+};
+```
+
+Na kraju je potrebno restartati BIND DNS server:
+- `sudo systemctl restart named`
+
+
+
+
+
+### 3.2 Testiranje slanja mailova
+
 
 Na Kali Linux se šalje ispravni email:
 - `echo "Test DMARC" | mail -s "DMARC test" filip@mail-server.lab`
@@ -1409,17 +1489,24 @@ Authentication-Results: OpenDMARC; dmarc=pass (p=none dis=none) header.from=kali
 ```
 
 
+**Spoofanje mail-a**
 
-**Izvještaji**
-
-Ovdje će se pokušati poslati spoofani email koji bi trebao pasti DMARC provjeru i tada bi se trebali kreirati izvještaji.
+Ovdje će se pokušati poslati spoofani email koji bi trebao pasti DMARC provjeru.
 
 Na Kali:
 - `echo "Ovo je test za DMARC." | mail -s "DMARC test" -r alice@mail-server.lab bob@mail-server.lab`
 
+Pričekajte 5-10 sekunda.
 
 Na Ubuntu:
 - `su - bob`
+- `mail`
+- Unijeti: `1`
+
+Sada se vidi:
+```
+Authentication-Results: OpenDMARC; dmarc=fail (p=quarantine dis=none) header.from=mail-server.lab
+```
 
 
 
