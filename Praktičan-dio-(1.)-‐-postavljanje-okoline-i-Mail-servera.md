@@ -506,7 +506,7 @@ SignatureAlgorithm  rsa-sha256
 
 Na kraju je još potrebno ovdje dodati:
 ```
-Nameservers             127.0.0.53
+Nameservers             127.0.0.1
 ```
 
 Ne smije se dva puta pojavljivati zapis Nameservers, stoga je potrebno zakomentirati sve ostale Nameservers zapise...
@@ -1062,7 +1062,7 @@ SignatureAlgorithm  rsa-sha256
 
 Na kraju je još potrebno ovdje dodati:
 ```
-Nameservers             127.0.0.53
+Nameservers             127.0.0.1
 ```
 
 Ne smije se dva puta pojavljivati zapis Nameservers, stoga je potrebno zakomentirati sve ostale Nameservers zapise...
