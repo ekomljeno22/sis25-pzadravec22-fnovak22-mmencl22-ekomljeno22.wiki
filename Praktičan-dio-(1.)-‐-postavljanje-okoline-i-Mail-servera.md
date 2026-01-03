@@ -312,7 +312,7 @@ Unijeti broj: 1
 
 Trebao bi se vidjeti poslani mail.
 Za izlaz iz `mail` naderbe: `quit()`
-Konačno, potrebno se je vratiti na početnog korisnika: `su [korisnik]`
+Konačno, potrebno se je vratiti na početnog korisnika: `su - [korisnik]`
 
 
 Ako se želi, može se isprobati rad s više korisnika:
@@ -352,14 +352,10 @@ zone "mail-server.lab" {
 };
 ```
 
-
-Kopiranje defaultne datoteke za DNS podatke:
-- `sudo cp /etc/bind/db.local /etc/bind/db.mail-server.lab`
-
 Uređivanje DNS zapisa:
 - `sudo nano /etc/bind/db.mail-server.lab`
 
-Ovdje se dodaje SPF TXT zapis:
+Ovdje se postavljaju DNS zapisi i dodaje se SPF TXT zapis:
 ```
 ;
 ; BIND data file for local loopback interface
@@ -841,7 +837,7 @@ zone "kali-mail.lab" {
 Uređivanje DNS zapisa:
 - `sudo nano /etc/bind/db.kali-mail.lab`
 
-Ovdje se dodaje SPF TXT zapis:
+Ovdje se postavljaju DNS zapisi i dodaje se SPF TXT zapis:
 ```
 ;
 ; BIND data file for local loopback interface
