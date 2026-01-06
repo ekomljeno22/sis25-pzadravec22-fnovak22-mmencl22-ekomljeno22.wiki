@@ -1,4 +1,5 @@
-#SPF
+# SPF
+TODO
 
 # DomainKeys Identified Mail (DKIM)
 ## Uvod
@@ -44,8 +45,8 @@ Nažalost, problem kod DKIM metode je da ne može provjeriti što poruka sadrži
 Zato se uz DKIM još implementiraju i DMARC i SPF metode za potpunu osiguranost od napadača.
 
 
-#DMARC
-
+# DMARC
+TODO
 
 # Reference
 [1]: **RFC 6376: DomainKeys Identified Mail (DKIM) Signatures** [RFC 6376](https://www.rfc-editor.org/rfc/rfc6376)  
