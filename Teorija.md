@@ -1,5 +1,29 @@
+# Uvod
+Napadači su posljednjih godina značajno unaprijedili svoje metode i koriste napredne tehnologije za izradu e-poruka koje izgledaju vrlo uvjerljivo što otežava razlikovanje legitimnih poruka od lažnih. Iako se većina phishing e-poruka može prepoznati, one koje ostanu neotkrivene predstavljaju ozbiljnu prijetnju i mogu ugroziti sigurnost. Napadač iskorištava ranjivosti SMTP kako bi pokrenuo napad lažiranja maila što je relativno jednostavno jer je taj protokol izvorno dizajniran bez ugrađenih sigurnosnih mehanizama. Pritom najčešće zloupotrebljavaju različita polja u zaglavljima e-maila. Napadači tako mogu kreirati uvjerljive lažne poruke koje se predstavljaju kao pouzdan izvor te tako uspješno provode phishing napade. Phishing se odnosi na pokušaj krađe osjetljivih podataka  putem lažnih poruka, a spoofing na lažiranje adrese pošiljatelja. (https://www.sciencedirect.com/science/article/abs/pii/S0167404823005102 )
+
 # SPF
-TODO
+
+SPF (Sender Policy Framework) je protokol namijenjen sprječavanju neželjenih mailova (spam poruke) i štiti domenu od phishing napada. Radi se o TXT zapisu unutar DNS postavki domene kojim se određuje koji su mail poslužitelji ovlašteni za slanje e-poruka u ime te domene. (https://wmd.hr/upute/%C5%A1to-je-spf-zapis )
+
+SPF je transparentan i jednostavan za implementaciju jer koristi postojeću DNS infrastrukturu bez kriptografije. Slabosti uključuju ovisnost o DNSSEC-u protiv spoofinga i potrebu za ažuriranjem zapisa pri promjeni servera. (https://www.researchgate.net/publication/220146614_An_overview_of_the_Sender_Policy_Framework_SPF_as_an_anti-phising_mechanism )
+
+Kada mail server primi neki e-mail, provjerava SPF zapis domene s koje je poruka poslana. Ako IP adresa servera pošiljatelja nije navedena u SPF zapisu, poruka se može označiti kao neželjeni mail ili u potpunosti odbiti. (https://wmd.hr/upute/%C5%A1to-je-spf-zapis )
+
+## SPF zapis i rezultati provjere
+
+Primjer SPF zapisa:
+```
+v=spf1 ip4:123.0.122.8 -all
+```
+* to znači da samo IP 123.0.122.8 smije slati e-mail za ovu domenu
+* v=spf1 označava SPF verziju
+* -all znači da su svi ostali neovlašteni
+
+Osnovni rezultati koje mail server može vratiti nakon usporedbe IP adrese pošiljatelja s onim u SPF zapisu su: (https://www.duocircle.com/content/spf-permerror/spf-neutral )
+* **Pass** – IP adresa pošiljatelja ovlaštena je za slanje e-pošte s domene
+* **Fail** – IP adresa pošiljatelja NIJE ovlaštena za slanje s domene
+* **None** – domena nema taj SPF zapis
+
 
 # DomainKeys Identified Mail (DKIM)
 ## Uvod
@@ -46,7 +70,80 @@ Zato se uz DKIM još implementiraju i DMARC i SPF metode za potpunu osiguranost 
 
 
 # DMARC
-TODO
+
+## Svrha i funkcija DMARC-a
+DMARC (Domain-Based Message Authentication, Reporting & Conformance) je sigurnosni protokol koji pomaže organizacijama da zaštite svoje e-mail domene od lažiranja (spoofing) i phishing napada. Nadopunjuje SMTP (Simple Mail Transfer Protocol), osnovni protokol za slanje e-poruka, koji sam po sebi nema ugrađene mehanizme za provjeru autentičnosti pošiljatelja. (https://www.fortinet.com/resources/cyberglossary/dmarc ) SPF i DKIM se već godinama koriste za provjeru pošiljatelja e-maila, ali nisu omogućavali jasno definiranje što učiniti kada provjera ne uspije. Zbog toga vlasnici domena nisu imali potpunu kontrolu nad korištenjem svoje domene i zaštitom brenda i to je onda dovelo do potrebe za DMARC protokola. (https://www.fortinet.com/resources/cyberglossary/dmarc )
+
+DMARC koristi rezultate SPF i DKIM provjera kako bi potvrdio autentičnost e-maila, ako barem jedan uspije, e-mail se smatra legitimnim. DMARC zapis u DNS-u određuje pravila i prima XML izvještaje koji pokazuju tko sve šalje e-mailove u ime domene, uključujući i nepoznate ili neovlaštene izvore te pokušaje zloupotrebe. (https://dmarcian.com/why-dmarc/ ) Ljudima ih je teško čitati i razumjeti, pogotovo kad ih može biti na tisuće. (https://dmarcian.com/getting-started-with-dmarc/ )
+
+## DMARC politike i izvještaji
+Vlasnik domene postavlja politiku koja određuje što napraviti s porukama koje ne prođu provjeru. DMARC ima tri razine politike (https://dmarcian.com/getting-started-with-dmarc/ ):
+* **p=none** – služi za nadzor i ne utječe na isporuku e-maila, ovdje se samo prikupljaju informacije o DMARC provjerama koje će poslužitelj slati na adresu e-maila u DMARC zapisu
+* **p=quarantine** – znači da se poruke koje ne prođu DMARC provjeru označavaju kao sumnjive, primjerice premještaju u spam folder
+* **p=reject** – u potpunosti odbija poruke koje ne prolaze DMARC provjeru, odnosno takva se e-mail uopće ne prihvaća
+
+DMARC se najčešće uvodi postupno. Počinje se s politikom p=none, koja omogućuje uvid u način korištenja domene te provjeru rada SPF-a i DKIM-a, a zatim se s vremenom prelazi na strožu politiku p=reject. (https://dmarcian.com/getting-started-with-dmarc/ )
+
+DMARC zapis se dodaje kao TXT zapis u DNS postavkama domene.
+Osnovni DMARC zapis izgleda ovako (https://dmarcian.com/what-is-a-dmarc-record/?_gl=1*1x0s7ge*_up*MQ..*_ga*MTI2MzcyNTA3My4xNzY3NzM5NDYw*_ga_FH0W8XVQ0W*czE3Njc3Mzk0NTckbzEkZzAkdDE3Njc3Mzk0NTckajYwJGwwJGgw ):
+```
+**v=DMARC1; p=none; rua=mailto:vaš-email@domena.com**
+```
+* “v=” označava da je ovo DMARC zapis
+* “p=” označava DMARC pravilo → p=none znači da se za sada samo prikupljaju izvještaji, bez blokiranja poruka
+* rua je adresa na koju dolaze DMARC izvještaji, RUA izvještaji daju agregirani pregled ukupnog e-mail prometa određene domene
+
+Primjer XML izvještaja (https://dmarcian.com/what-is-a-dmarc-record/?_gl=1*1x0s7ge*_up*MQ..*_ga*MTI2MzcyNTA3My4xNzY3NzM5NDYw*_ga_FH0W8XVQ0W*czE3Njc3Mzk0NTckbzEkZzAkdDE3Njc3Mzk0NTckajYwJGwwJGgw )
+
+```
+<?xml version="1.0" encoding="UTF-8" ?>
+<feedback>
+  <report_metadata>
+    <org_name>google.com</org_name>
+    <email>noreply-dmarc-support@google.com</email>
+    <extra_contact_info>https://support.google.com/a/answer/2466580</extra_contact_info>
+    <report_id>4961312363692582822</report_id>
+    <date_range>
+      <begin>1477958400</begin>
+      <end>1478044799</end>
+    </date_range>
+  </report_metadata>
+  <policy_published>
+    <domain>customer.com</domain>
+    <adkim>s</adkim>
+    <aspf>s</aspf>
+    <p>reject</p>
+  </policy_published>
+</feedback>
+```
+
+Alignment znači usklađenost između adrese pošiljatelja koju vidi primatelj (u “From:” polju e-maila) i adrese koja se provjerava kroz SPF ili DKIM. Usklađivanje može biti da se samo provjerava osnovna domena i dopuštaju se različite poddomene, ili strogo gdje se mora točno podudarati cijela domena. (https://www.fortinet.com/resources/cyberglossary/dmarc )
+
+## Značaj DMARC-a
+E-mail je uključen u više od 90% svih mrežnih napada i bez DMARC-a može biti teško utvrditi je li e-mail stvaran ili lažan. (https://dmarcian.com/why-dmarc/ )
+DMARC je najbolje implementirati na razini cijele organizacije, umjesto da se ograniči na pojedine domene.  Kako bi se spriječili prekidi u slanju poruka, važno je znati tko koristi domene u organizaciji i tko ima odgovornost nad trećim stranama. (https://dmarcian.com/getting-started-with-dmarc/ )
+
+Također, treba napomenuti kako je DMARC najučinkovitiji kad je politika postavljena na reject, ali to ujedno i rizik jer može dovesti do gubitka važnih, legitimnih poruka ako nisu svi sustavi ispravno konfigurirani.
+
+Zahvaljujući DMARC-u, administratori e-pošte dobivaju veću kontrolu i sigurnost jer mogu biti sigurni da se s potencijalno opasnom ili lažnom poštom postupa u skladu s jasno definiranim pravilima. (https://www.techtarget.com/searchsecurity/answer/Email-authentication-How-SPF-DKIM-and-DMARC-work-together?utm_source=chatgpt.com )
+
+# Zajedničko djelovanje SPF-a, DKIM-a i DMARC-a
+
+SPF, DKIM i DMARC čine zajedno osnovu zaštite kod e-maila. U nastavku slijedi način na koji oni surađuju kako bi spriječili phishing i spoofing napade:
+
+* **SPF** predstavlja osnovu sustava za autentifikaciju e-maila. Njegova uloga je potvrditi da je domena s koje se poruka šalje zaista ovlaštena za slanje e-mailova. Zato je SPF nužan za ispravno korištenje DKIM-a i DMARC-a jer omogućuje provjeru tko ima pravo slati poruke u ime određene domene. SPF radi putem DNS zapisa koji sadrže popis mail servera ovlaštenih za slanje poruka. Ti se podaci razmjenjuju između servera prilikom dostave e-maila kako bi se potvrdio identitet pošiljatelja. SPF ne donosi odluku o tome što učiniti s porukom niti može utvrditi je li sadržaj poruke lažan, on samo potvrđuje je li poslužitelj ovlašten.
+
+Dalje ulogu preuzimaju **DKIM i DMARC**.
+
+* Kod **DKIM-a**, poruke koje šalju odgovarajući mail serveri digitalno su potpisane. Taj se potpis provjerava pomoću javnog ključa koji je zapisan u DNS-u domene pošiljatelja kroz DKIM zapis. Na taj se način potvrđuje da poruka nije izmijenjena tijekom prijenosa i da je stvarno poslana s navedene domene.
+
+* **DMARC** se oslanja i na SPF i na DKIM kako bi definirao pravila za obradu e-maila. Putem DMARC zapisa u DNS-u vlasnik domene određuje kako bi primateljski mail poslužitelji trebali postupati s porukama koje ne prođu autentifikaciju, npr. hoće li ih odbiti, označiti kao SPAM ili samo nadzirati njihovu isporuku.
+
+Kombinacijom ova 3 mehanizma, mail serveri mogu:
+* provjeriti je li pošiljatelj ovlašten za slanje e-pošte s određene domene pomoću SPF-a,
+* potvrditi autentičnost poruke provjerom DKIM digitalnog potpisa,
+* primijeniti definirana pravila za sumnjive poruke koristeći DMARC
+
 
 # Reference
 [1]: **RFC 6376: DomainKeys Identified Mail (DKIM) Signatures** [RFC 6376](https://www.rfc-editor.org/rfc/rfc6376)  
