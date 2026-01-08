@@ -1459,9 +1459,24 @@ Sada se vidi:
 Authentication-Results: OpenDMARC; dmarc=fail (p=quarantine dis=none) header.from=mail-server.lab
 ```
 
+## Dovecot
+
+sudo apt install dovecot-core dovecot-imapd dovecot-pop3d -y
+sudo systemctl enable dovecot
 
 
+sudo apt install thunderbird
 
+
+echo "Pozdrav LP" | mail -s "Thunderbird Test" filip@mail-server.lab
+echo "Pozdrav LP" | mail -s "Thunderbird Test" -r alice@mail-server.lab filip@mail-server.lab
+
+SLIKA DA VIDIMO KAKO OBA MAILA IDE U INBOX!!! TREBA TO FIXATI!!
+
+
+<img width="493" height="267" alt="image" src="https://github.com/user-attachments/assets/01908360-585b-43bb-a7da-a48c24a3e9aa" />
+
+<img width="492" height="511" alt="image" src="https://github.com/user-attachments/assets/a0129afc-f53a-4c9e-b86a-1dbc30e2748e" />
 
 
 ## 4. IZVORI
