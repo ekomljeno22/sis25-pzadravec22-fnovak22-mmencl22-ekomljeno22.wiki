@@ -409,7 +409,7 @@ Ovdje će se dodavati DNS TXT zapisi za SPF, DKIM i DMARC.
 
 #### 2.1.3 SPF
 
-##### 2.1.2.1 Kreiranje SPF TXT zapisa
+##### 2.1.3.1 Kreiranje SPF TXT zapisa
 
 
 Uređivanje DNS zapisa:
@@ -445,7 +445,7 @@ mail-server.lab. 604800 IN TXT "v=spf1 ip4:192.168.100.50 ~all"
 ```
 
 
-##### 2.1.2.2 Dodavanje SPF provjere dolaznim mailovima
+##### 2.1.3.2 Dodavanje SPF provjere dolaznim mailovima
 
 Instalacije skripte za provjeru SPF-a:
 - `sudo apt install postfix-policyd-spf-python`
@@ -483,8 +483,8 @@ Zatim je potrebno ponovo pokrenuti Postfix servis kako bi se primijenile promije
 Sada će se u dolaznim mailovima raditi SPF provjera.
 
 
-#### 2.1.3 DKIM
-##### 2.1.3.1  DKIM instalacija i konfiguracija
+#### 2.1.4 DKIM
+##### 2.1.4.1  DKIM instalacija i konfiguracija
 
 Instalacija alata za DKIM:
 - `sudo apt install opendkim opendkim-tools -y`
@@ -544,7 +544,7 @@ InternalHosts       /etc/opendkim/trusted.hosts
 ```
 
 
-##### 2.1.3.2  DKIM ključevi
+##### 2.1.4.2  DKIM ključevi
 
 Sada je potrebno kreirati ključeve i tablice:
 ```
@@ -634,7 +634,7 @@ Testiranje opendkim ključeva:
 
 
 
-##### 2.1.3.3 Spajanje Postfix sa OpenDKIM
+##### 2.1.4.3 Spajanje Postfix sa OpenDKIM
 
 Stvoriti direktorij u kojem će se postaviti Socket za komunikaciju Postfix <-> OpenDKIM:
 ```
@@ -682,8 +682,8 @@ Zatim je potrebno povono pokrenuti oba servisa:
 
 
 
-##### 2.1.4 DMARC
-######  2.1.4.1 OpenDMARC instalacija i konfiguracija
+##### 2.1.5 DMARC
+######  2.1.5.1 OpenDMARC instalacija i konfiguracija
 
 
 Instaliranje MySQL (server i klijent):
@@ -745,7 +745,7 @@ Restart OpenDMARC da se primijene promijene:
 - `sudo systemctl restart opendmarc`
 
 
-######  2.1.4.2 Spajanje Postfix-a s OpenDMARC
+######  2.1.5.2 Spajanje Postfix-a s OpenDMARC
 
 
 Potrebno je urediti konfiguracijsku datoteku Postfix-a:
@@ -760,7 +760,7 @@ Ponovo pokretanje Postfix-a, kako bi se primijenile promijene:
 Kasnije kada se postavi Kali virtualni stroj i njegov mail server, tada će se testirati rad OpenDMARC-a na Ubuntu.
 
 
-######  2.1.4.3 Dodavanje DMARC DNS TXT zapisa
+######  2.1.5.3 Dodavanje DMARC DNS TXT zapisa
 
 Kako bi ispravno se testirao DMARC na Ubuntu, potrebno je dodati DMARC DNS TXT zapis u `kali-mail.lab` domenu.
 
@@ -927,9 +927,9 @@ Na kraju je potrebno restartati BIND DNS server:
 - `sudo systemctl restart named`
 
 
-#### 2.2.2 SPF
+#### 2.2.3 SPF
 
-##### 2.2.2.1 Kreiranje SPF TXT zapisa
+##### 2.2.3.1 Kreiranje SPF TXT zapisa
 
 
 Uređivanje DNS zapisa:
@@ -965,7 +965,7 @@ Testiranje:
 kali-mail.lab. 604800 IN TXT "v=spf1 ip4:192.168.100.10 ~all"
 ```
 
-##### 2.2.2.2 Dodavanje SPF provjere dolaznim mailovima
+##### 2.2.3.2 Dodavanje SPF provjere dolaznim mailovima
 
 
 Instalacije skripte za provjeru SPF-a:
@@ -1004,7 +1004,7 @@ Sada će se u dolaznim mailovima raditi SPF provjera.
 
 Ako nešto ne radi, osigurajte da su se ispravno proveli koraci o postavljanju lokalnih DNS servera...
 
-##### 2.2.2.3 Testiranje rada SPF-a na oba Mail servera
+##### 2.2.3.3 Testiranje rada SPF-a na oba Mail servera
 
 
 **Testiranje rada razdvojenih DNS servera (split DNS)**:
@@ -1054,8 +1054,8 @@ Time se potvrdilo da radi SPF na Ubuntu i na Kali Linux.
 
 
 
-#### 2.2.3 DKIM
-##### 2.2.3.1  DKIM instalacija i konfiguracija
+#### 2.2.4 DKIM
+##### 2.2.4.1  DKIM instalacija i konfiguracija
 
 
 Instalacija alata za DKIM:
@@ -1118,7 +1118,7 @@ InternalHosts       /etc/opendkim/trusted.hosts
 
 
 
-##### 2.2.3.2  DKIM ključevi
+##### 2.2.4.2  DKIM ključevi
 
 Sada je potrebno kreirati ključeve i tablice:
 ```
@@ -1210,7 +1210,7 @@ Testiranje opendkim ključeva:
 
 
 
-##### 2.2.3.3 Spajanje Postfix sa OpenDKIM
+##### 2.2.4.3 Spajanje Postfix sa OpenDKIM
 
 Stvoriti direktorij u kojem će se postaviti Socket za komunikaciju Postfix <-> OpenDKIM:
 ```
@@ -1253,7 +1253,7 @@ Zatim je potrebno povono pokrenuti oba servisa:
 - `sudo systemctl restart postfix`
 
 
-##### 2.2.3.4 Testiranje DKIM
+##### 2.2.4.4 Testiranje DKIM
 
 **Ubuntu šalje, Kali prima**
 
@@ -1300,8 +1300,8 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=kali-mail.lab;
 	 gYHnMF+r/0LZw==
 ```
 
-##### 2.2.4 DMARC
-######  2.2.4.1 OpenDMARC instalacija i konfiguracija
+##### 2.2.5 DMARC
+######  2.2.5.1 OpenDMARC instalacija i konfiguracija
 
 
 Pokretanje MySQL (več je po defaultu instalirano na Kali):
@@ -1361,7 +1361,7 @@ Restart OpenDMARC da se primijene promijene:
 - `sudo systemctl restart opendmarc`
 
 
-######  2.2.4.2 Spajanje Postfix-a s OpenDMARC
+######  2.2.5.2 Spajanje Postfix-a s OpenDMARC
 
 
 Potrebno je urediti konfiguracijsku datoteku Postfix-a:
@@ -1374,7 +1374,7 @@ Ponovo pokretanje Postfix-a, kako bi se primijenile promijene:
 - `sudo systemctl restart postfix`
 
 
-###### 2.2.4.3 DMARC DNS TXT zapis
+###### 2.2.5.3 DMARC DNS TXT zapis
 
 Kako bi ispravno se testirao DMARC na Ubuntu, potrebno je dodati DMARC DNS TXT zapis u `kali-mail.lab` domenu.
 
