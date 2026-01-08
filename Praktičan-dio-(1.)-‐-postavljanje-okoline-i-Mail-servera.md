@@ -573,6 +573,7 @@ default._domainkey.mail-server.lab mail-server.lab:default:/etc/opendkim/keys/ma
 ::1
 localhost
 .mail-server.lab
+192.168.100.50
 ```
 
 
@@ -1148,6 +1149,7 @@ default._domainkey.kali-mail.lab kali-mail.lab:default:/etc/opendkim/keys/kali-m
 ::1
 localhost
 .kali-mail.lab
+192.168.100.10
 ```
 
 
