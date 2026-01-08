@@ -354,6 +354,20 @@ To se radi na način da se ode na:
    - postaviti DNS server na `192.168.100.50`
 
 
+Unijeti `sudo nmcli connection show`:
+```
+NAME            UUID                                  TYPE      DEVICE 
+profile-enp0s3  99e2c783-24c7-4837-92f9-716e63340bec  ethernet  enp0s3 
+profile-enp0s8  9e65b200-5a9a-4e4b-8671-b0e8a58ffb1e  ethernet  enp0s8 
+lo              817195e6-6940-49ea-ac24-35a5ee93d68e  loopback  lo 
+```
+
+Potrebno je identificirati NAME za enp0s3. Kada se zna NAME, mora se isključiti auto-dns:
+```
+sudo nmcli connection modify "profile-enp0s3" ipv4.ignore-auto-dns yes
+sudo systemctl restart NetworkManager
+```
+
 `sudo nano /etc/bind/named.conf.local`:
 
 Mora izgledati ovako:
@@ -376,7 +390,7 @@ Mora izgledati ovako:
 options {
         directory "/var/cache/bind";
         allow-query { 127.0.0.1; 192.168.100.0/24; };
-	listen-on { 127.0.0.1; 192.168.100.50; };
+        listen-on { 127.0.0.1; 192.168.100.50; };
         allow-recursion { 127.0.0.1; 192.168.100.0/24; };
         recursion yes;
         forwarders {
@@ -819,7 +833,7 @@ Instaliranje `mailutils`, za slanje test mailova:
 - `sudo apt install mailutils -y`
 
 
-#### 2.2.1 BIND9 (DNS server)
+#### 2.2.2 BIND9 (DNS server)
 Potrebno je postaviti lokalni DNS server. Za to će se koristiti servis BIND9 (aka named).
 
 Instalacija BIND9 (to je lokalni DNS)
@@ -834,6 +848,44 @@ To se radi na način da se ode na:
    - Save
  - Kod Wired Connection 2 je potrebno:
    - postaviti DNS servers na `192.168.100.10`
+
+
+Unijeti `sudo nmcli connection show`:
+```
+NAME                UUID                                  TYPE      DEVICE 
+Wired connection 1  78898a07-6637-3d3c-8e77-6bdbd7414be9  ethernet  eth0   
+Wired connection 2  12037b1a-e00e-32e5-8786-8ebf7814dd6a  ethernet  eth1   
+lo                  cf8c1e89-51e0-42b5-beda-1db804e05c6a  loopback  lo 
+```
+
+Potrebno je identificirati NAME za eth0. Kada se zna NAME, mora se isključiti auto-dns:
+```
+sudo nmcli connection modify "Wired connection 1" ipv4.ignore-auto-dns yes
+```
+
+
+Unijeti 'ip a', i ako se slučajno pojavljuju dvije IP adrese na eth0 sučelju, potrebno je obrisati onu koja se prva stvorila ručno u ovim uputama:
+```
+sudo ip addr del 10.0.2.15/24 dev eth0
+sudo systemctl restart NetworkManager
+```
+
+
+Unijeti još slijedeće komande:
+```
+sudo rm /etc/resolv.conf
+sudo bash -c 'echo "nameserver 192.168.100.10" > /etc/resolv.conf'
+sudo systemctl restart NetworkManager
+```
+
+- `cat /etc/resolv.conf`:
+
+Trebalo bi biti:
+```
+nameserver 192.168.100.10
+
+```
+
 
 
 Konfiguracija BIND9 zona:
