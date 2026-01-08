@@ -332,25 +332,71 @@ mail
 Mail server je funkcionalan u lokalnoj mreži. 
 Testni korisnici Alice i Bob mogu međusobno razmjenjivati mailove.
 
-#### 2.1.2 SPF
 
-##### 2.1.2.1 Kreiranje SPF TXT zapisa
+
+
+#### 2.1.2 BIND9 (DNS server)
+
+Potrebno je postaviti lokalni DNS server. Za to će se koristiti servis BIND9 (aka named).
+
+
 Instalacija BIND9 (to je lokalni DNS)
 - `sudo apt install bind9 -y`
 
-Ovo omogućuje simulaciju DNS-a za lokalnu domenu.
-Ovdje će se dodavati DNS TXT zapisi za SPF, DKIM i DMARC.
+Zatim je potrebno u mrežnim postavkama za oba mrežna sučelja postaviti da izričito koriste samo lokalni DNS server.
 
-Konfiguracija BIND9 zona:
+To se radi na način da se ode na:
+ - Ubuntu ikonu (dole lijevo) -> Settings -> Network -> Ethernet (enp0s3) settings --> IPv4
+   - Postaviti IPv4 Method na `Automatic (DHCP)`
+   - Postaviti DNS servers na `192.168.100.50` i isključiti Automatic!
+   - Apply
+ - Kod Ethernet (enp0s8) je potrebno:
+   - postaviti DNS server na `192.168.100.50`
+
 
 `sudo nano /etc/bind/named.conf.local`:
 
+Mora izgledati ovako:
 ```
 zone "mail-server.lab" {
     type master;
     file "/etc/bind/db.mail-server.lab";
 };
+
+zone "kali-mail.lab" {
+    type forward;
+    forwarders { 192.168.100.10; };
+};
 ```
+
+`sudo nano /etc/bind/named.conf.options`:
+
+Mora izgledati ovako:
+```
+options {
+        directory "/var/cache/bind";
+        allow-query { 127.0.0.1; 192.168.100.0/24; };
+	listen-on { 127.0.0.1; 192.168.100.50; };
+        allow-recursion { 127.0.0.1; 192.168.100.0/24; };
+        recursion yes;
+        forwarders {
+                1.1.1.1;
+                8.8.8.8;
+        };
+        dnssec-validation no;
+};
+
+```
+
+Na kraju je potrebno restartati BIND DNS server:
+- `sudo systemctl restart bind9`
+
+Ovdje će se dodavati DNS TXT zapisi za SPF, DKIM i DMARC.
+
+#### 2.1.3 SPF
+
+##### 2.1.2.1 Kreiranje SPF TXT zapisa
+
 
 Uređivanje DNS zapisa:
 - `sudo nano /etc/bind/db.mail-server.lab`
@@ -378,9 +424,10 @@ Nakon promijene DNS zapisa, potrebno je ponovo pokrenuti BIND9 servis.
 
 
 Testiranje:
-`dig txt mail-server.lab @127.0.0.1`:
+`dig txt mail-server.lab`:
 ```
-;; ANSWER SECTION: mail-server.lab. 604800 IN TXT "v=spf1 ip4:192.168.100.50 ~all"
+;; ANSWER SECTION:
+mail-server.lab. 604800 IN TXT "v=spf1 ip4:192.168.100.50 ~all"
 ```
 
 
@@ -421,50 +468,6 @@ Zatim je potrebno ponovo pokrenuti Postfix servis kako bi se primijenile promije
 
 Sada će se u dolaznim mailovima raditi SPF provjera.
 
-##### 2.1.2.3 Dodavanje Kali Linux DNS servera
-
-Potrebno je na Ubuntu postaviti da može koristiti DNS od Kali Linux virtualnog stroja.
-
-Treba identificirati naziv adaptera za unutarnju mrežu:
-`nmcli connection show`:
-```
-NAME            UUID                                  TYPE      DEVICE 
-profile-enp0s3  99e2c783-24c7-4837-92f9-716e63340bec  ethernet  enp0s3 
-profile-enp0s8  9e65b200-5a9a-4e4b-8671-b0e8a58ffb1e  ethernet  enp0s8 
-```
-U ovom izlazu je to `profile-enp0s8`.
-
-
-Zatim je potrebno postaviti da se za `.lab` domenu koristi lokalni DNS od Kali Linux.
-
-```
-sudo nmcli connection modify "profile-enp0s8" ipv4.ignore-auto-dns yes
-sudo nmcli connection modify "profile-enp0s8" ipv4.dns "192.168.100.10"
-sudo nmcli connection modify "profile-enp0s8" ipv4.dns-search "~lab"
-sudo nmcli connection down "profile-enp0s8"
-sudo nmcli connection up "profile-enp0s8"
-```
-
-Provjera ako se primjenilo:
-- `resolvectl status`
-
-Primjer ispravnog izlaza:
-```
-Link 2 (enp0s3)
-    Current Scopes: DNS
-         Protocols: +DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
-Current DNS Server: 10.0.0.1
-       DNS Servers: 10.0.0.1
-
-Link 3 (enp0s8)
-    Current Scopes: DNS
-         Protocols: -DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
-Current DNS Server: 192.168.100.10
-       DNS Servers: 192.168.100.10
-        DNS Domain: ~lab
-```
-
-Za sada još ne radi `ping kali-mail.lab` jer to treba složiti u daljnjim koracima...
 
 #### 2.1.3 DKIM
 ##### 2.1.3.1  DKIM instalacija i konfiguracija
@@ -816,23 +819,66 @@ Instaliranje `mailutils`, za slanje test mailova:
 - `sudo apt install mailutils -y`
 
 
-#### 2.2.2 SPF
-
-##### 2.2.2.1 Kreiranje SPF TXT zapisa
+#### 2.2.1 BIND9 (DNS server)
+Potrebno je postaviti lokalni DNS server. Za to će se koristiti servis BIND9 (aka named).
 
 Instalacija BIND9 (to je lokalni DNS)
 - `sudo apt install bind9 -y`
+
+Prvo je potrebno u mrežnim postavkama za oba mrežna sučelja postaviti da izričito koriste samo lokalni DNS server.
+
+To se radi na način da se ode na:
+ - Kali Linux ikonu (gore lijevo) -> gumb za postavke -> Advanced Network Configuration -> Wired connection 1 --> IPv4 Settings
+   - Postaviti Method na `Automatic (DHCP) addresses only`
+   - Postaviti DNS servers na `192.168.100.10`
+   - Save
+ - Kod Wired Connection 2 je potrebno:
+   - postaviti DNS servers na `192.168.100.10`
+
 
 Konfiguracija BIND9 zona:
 
 `sudo nano /etc/bind/named.conf.local`:
 
+Mora izgledati ovako:
 ```
 zone "kali-mail.lab" {
     type master;
     file "/etc/bind/db.kali-mail.lab";
 };
+
+zone "mail-server.lab" {
+    type forward;
+    forwarders { 192.168.100.50; };
+};
 ```
+
+`sudo nano /etc/bind/named.conf.options`:
+
+Mora izgledati ovako:
+```
+options {
+        directory "/var/cache/bind";
+        allow-query {127.0.0.1; 192.168.100.0/24; };
+        listen-on {127.0.0.1; 192.168.100.10; };
+        allow-recursion { 127.0.0.1; 192.168.100.0/24; };
+        recursion yes;
+        forwarders {
+                1.1.1.1;
+                8.8.8.8;
+        };
+        dnssec-validation no;
+};
+```
+
+Na kraju je potrebno restartati BIND DNS server:
+- `sudo systemctl restart named`
+
+
+#### 2.2.2 SPF
+
+##### 2.2.2.1 Kreiranje SPF TXT zapisa
+
 
 Uređivanje DNS zapisa:
 - `sudo nano /etc/bind/db.kali-mail.lab`
@@ -861,9 +907,10 @@ Nakon promijene DNS zapisa, potrebno je ponovo pokrenuti BIND9 servis (Na kali L
 
 
 Testiranje:
-`dig txt kali-mail.lab @127.0.0.1`:
+`dig txt kali-mail.lab`:
 ```
-;; ANSWER SECTION: kali-mail.lab. 604800 IN TXT "v=spf1 ip4:192.168.100.10 ~all"
+;; ANSWER SECTION:
+kali-mail.lab. 604800 IN TXT "v=spf1 ip4:192.168.100.10 ~all"
 ```
 
 ##### 2.2.2.2 Dodavanje SPF provjere dolaznim mailovima
@@ -903,71 +950,9 @@ Zatim je potrebno ponovo pokrenuti Postfix servis kako bi se primijenile promije
 Sada će se u dolaznim mailovima raditi SPF provjera.
 
 
-##### 2.2.2.3 Dodavanje Ubuntu DNS servera
+Ako nešto ne radi, osigurajte da su se ispravno proveli koraci o postavljanju lokalnih DNS servera...
 
-Potrebno je na Kali Linux postaviti da može koristiti DNS od Ubuntu virtualnog stroja.
-
-Na Kali je potrebno instalirati isti network manager kao i na ubuntu radi jednostavnosti:
-
-```
-sudo apt update
-sudo apt install systemd-resolved
-```
-Kada upita ako želimo promijeniti postojeći resolf.conf, odabrati opciju: Y
-
-```
-sudo systemctl enable --now systemd-resolved
-sudo ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
-```
-
-
-```
-sudo systemctl restart systemd-resolved
-```
-
-Treba identificirati naziv adaptera za unutarnju mrežu:
-`nmcli connection show`:
-```
-NAME                UUID                                  TYPE      DEVICE 
-Wired connection 1  78898a07-6637-3d3c-8e77-6bdbd7414be9  ethernet  eth0   
-Wired connection 2  12037b1a-e00e-32e5-8786-8ebf7814dd6a  ethernet  eth1
-```
-U ovom izlazu je to `Wired connection 2`.
-
-
-Zatim je potrebno postaviti da se za `.lab` domenu koristi lokalni DNS od Ubuntu.
-```
-sudo nmcli connection modify "Wired connection 2" ipv4.ignore-auto-dns yes
-sudo nmcli connection modify "Wired connection 2" ipv4.dns "192.168.100.50"
-sudo nmcli connection modify "Wired connection 2" ipv4.dns-search "~lab"
-sudo nmcli connection down "Wired connection 2"
-sudo nmcli connection up "Wired connection 2"
-```
-
-Provjera ako se primjenilo:
-- `resolvectl status`
-
-Primjer ispravnog izlaza:
-```
-Global
-         Protocols: +LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
-  resolv.conf mode: stub
-
-Link 2 (eth0)
-    Current Scopes: DNS LLMNR/IPv4 LLMNR/IPv6
-         Protocols: +DefaultRoute +LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
-Current DNS Server: 10.0.0.1
-       DNS Servers: 10.0.0.1
-     Default Route: yes
-
-Link 3 (eth1)
-    Current Scopes: DNS LLMNR/IPv4 LLMNR/IPv6
-         Protocols: -DefaultRoute +LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
-Current DNS Server: 192.168.100.50
-       DNS Servers: 192.168.100.50
-        DNS Domain: ~lab
-     Default Route: no
-```
+##### 2.2.2.3 Testiranje rada SPF-a na oba Mail servera
 
 
 **Testiranje rada razdvojenih DNS servera (split DNS)**:
@@ -984,9 +969,6 @@ ping kali.org
 ping kali-mail.lab
 ```
 
-Ako nešto ne radi, osigurajte da su se ispravno proveli koraci o postavljanju lokalih DNS servera...
-
-##### 2.2.2.4 Testiranje rada SPF-a na oba Mail servera
 
 Sada kada su lokalni DNS serveri spremni, može se isprobati rad SPF-a.
 
@@ -1369,91 +1351,7 @@ Na kraju je potrebno ponovo pokrenuti BIND9 servis:
 
 ## 3. Testiranje OpenDMARC
 
-
-### 3.1 Mala izmjena u DNS konfiguraciji
-Prije testiranja slanja mailova, potrebno je izmjeniti BIND DNS servere na oba virtualna stroja jer se stvara mali problem gdje virtualni stroj nezna za svoju domenu. To će se riješiti na način da se forwarda DNS promet drugom DNS-u.
-
-
-**Ubuntu**
-
-`sudo nano /etc/bind/named.conf.local`:
-
-Mora izgledati ovako:
-```
-zone "mail-server.lab" {
-    type master;
-    file "/etc/bind/db.mail-server.lab";
-};
-
-zone "kali-mail.lab" {
-    type forward;
-    forwarders { 192.168.100.10; };
-};
-```
-
-`sudo nano /etc/bind/named.conf.options`:
-
-Mora izgledati ovako:
-```
-options {
-        directory "/var/cache/bind";
-        dnssec-validation no;
-        allow-query { 127.0.0.1; 192.168.100.0/24; };
-        allow-recursion { 127.0.0.1; 192.168.100.0/24; };
-        listen-on { 127.0.0.1; 192.168.100.50; };
-        recursion yes;
-        forwarders { 192.168.100.10; };
-        forward only;
-};
-
-```
-
-Na kraju je potrebno restartati BIND DNS server:
-- `sudo systemctl restart bind9`
-
-
-**Kali Linux**
-
-
-`sudo nano /etc/bind/named.conf.local`:
-
-Mora izgledati ovako:
-```
-zone "kali-mail.lab" {
-    type master;
-    file "/etc/bind/db.kali-mail.lab";
-};
-
-zone "mail-server.lab" {
-    type forward;
-    forwarders { 192.168.100.50; };
-};
-```
-
-`sudo nano /etc/bind/named.conf.options`:
-
-Mora izgledati ovako:
-```
-options {
-        directory "/var/cache/bind";
-        allow-query {127.0.0.1; 192.168.100.0/24; };
-        listen-on {127.0.0.1; 192.168.100.10; };
-        allow-recursion { 127.0.0.1; 192.168.100.0/24; };
-        recursion yes;
-        forwarders { 192.168.100.50; };
-        forward only;
-        dnssec-validation no;
-};
-```
-
-Na kraju je potrebno restartati BIND DNS server:
-- `sudo systemctl restart named`
-
-
-
-
-
-### 3.2 Testiranje slanja mailova
+### 3.1 Testiranje slanja mailova
 
 
 Na Kali Linux se šalje ispravni email:
