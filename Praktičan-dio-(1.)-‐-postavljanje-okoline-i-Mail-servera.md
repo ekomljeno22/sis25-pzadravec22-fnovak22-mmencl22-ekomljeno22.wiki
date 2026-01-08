@@ -6,7 +6,7 @@
 Prvo je potrebno preuzeti i instalirati program Oracle Virtual Box na poveznici: https://www.virtualbox.org/wiki/Downloads .
 Za ovaj projekt, koristila se verzija Windows hosts (v 7.2.4).
 
-Zatim je potrebno preuzeti datoteke za virtualne strojeve. Koristit će se dva virtualna strja: jedan Kali Linux, a drugi običan Ubuntu.
+Zatim je potrebno preuzeti datoteke za virtualne strojeve. Koristit će se dva virtualna stroja: jedan Kali Linux, a drugi običan Ubuntu.
 
 
 Kali Linux virtualni stroj se preuzima na slijedećoj poveznici: https://www.kali.org/get-kali/#kali-virtual-machines . Potrebno je odabrati vrstu virtualnog stroja koja je prikladna za Oracle VirtualBox (vidi sliku ispod).
