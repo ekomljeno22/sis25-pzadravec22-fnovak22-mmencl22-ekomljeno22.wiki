@@ -875,8 +875,11 @@ Unijeti još slijedeće komande:
 ```
 sudo rm /etc/resolv.conf
 sudo bash -c 'echo "nameserver 192.168.100.10" > /etc/resolv.conf'
+sudo chattr +i /etc/resolv.conf
 sudo systemctl restart NetworkManager
 ```
+
+Ako se želi kasnije otključati mijenjanje: `sudo chattr -i /etc/resolv.conf`
 
 - `cat /etc/resolv.conf`:
 
