@@ -3,8 +3,8 @@
 Ovaj dio se odnosi na opis kako da se u aplikaciji Thunderbird složi mail filter da automatski označi dolazne mailove kao Junk kada u sebi sadrže zapis `dmarc=fail`.
 
 Podsjetnik:
-Istiniti mail (u Kali CLI): `echo "Pozdrav LP" | mail -s "Thunderbird Test" filip@mail-server.lab`
-Spoofani mail (u Kali CLI): `echo "Pozdrav LP" | mail -s "Thunderbird Test" -r alice@mail-server.lab filip@mail-server.lab`
+- Istiniti mail (u Kali CLI): `echo "Pozdrav LP" | mail -s "Thunderbird Test" filip@mail-server.lab`
+- Spoofani mail (u Kali CLI): `echo "Pozdrav LP" | mail -s "Thunderbird Test" -r alice@mail-server.lab filip@mail-server.lab`
 
 Može se pritisnuti tipka ALT da se pojavi izbornik (gore). Tada se ode na Tools -> Message Filters. Kada se otvori prozor, odabire se opcija `New...`. Potrebno je postaviti slijedeće opcije kao što je to prikazano na slici ispod:
 
