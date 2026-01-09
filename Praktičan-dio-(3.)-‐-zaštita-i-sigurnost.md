@@ -97,14 +97,14 @@ if __name__ == "__main__":
 
 ```
 
-
+```
 python3 -m venv venv
 source venv/bin/activate
 pip install --upgrade pip setuptools wheel
 pip install --upgrade pip 
 pip install pymilter
 deactivate
-
+```
 
 ```
 sudo chown -R root:root /opt/phishing-milter
