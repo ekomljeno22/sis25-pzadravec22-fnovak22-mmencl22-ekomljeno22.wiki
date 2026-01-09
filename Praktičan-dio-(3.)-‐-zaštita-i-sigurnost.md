@@ -143,7 +143,7 @@ sudo systemctl status phishing-milter
 smtpd_milters = local:opendkim/opendkim.sock, local:opendmarc/opendmarc.sock, inet:127.0.0.1:9999
 ```
 
-sudo systemctl restart postfix
+`sudo systemctl restart postfix`
 
 OD KALI: `echo "HITNO promijeni password" | mail -s "HITNO" filip@mail-server.lab`
 
