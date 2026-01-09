@@ -32,3 +32,119 @@ Sada bi Thunderbird trebao označiti spoofani mail sa oznakom Junk (mala ikona v
   <img src="https://github.com/user-attachments/assets/269cb912-4370-4ea4-86de-2f8fc61c85e4"/>
   <a/>
 <p/>
+
+## Vlastiti Milter
+
+`sudo apt install -y python3.12-venv libmilter-dev build-essential`
+
+
+U temrinalu:
+```
+sudo mkdir -p /opt/phishing-milter
+cd /opt/phishing-milter
+```
+
+-`sudo nano phishing_milter.py`
+```
+#!/usr/bin/env python3
+import Milter
+import re
+
+# socket: inet:<port>@<host>
+SOCKET = "inet:9999@127.0.0.1"
+
+KEYWORDS = [
+    r"\bhitno\b",
+    r"dear customer",
+    r"verify your account",
+    r"click here",
+    r"password"
+]
+KEYWORDS_RE = re.compile("|".join(KEYWORDS), re.IGNORECASE)
+
+class PhishingMilter(Milter.Base):
+    def __init__(self):
+        self._subject = ""
+        self._body = b""
+
+    # Postfix prijeđe kroz zaglavlja ovim pozivom
+    def header(self, name, value):
+        if name.lower() == "subject":
+            self._subject = value
+        return Milter.CONTINUE
+
+    # Tijelo maila dolazi u chunkovima
+    def body(self, chunk):
+        self._body += chunk
+        return Milter.CONTINUE
+
+    # End of message - radi se analiza i doda header
+    def eom(self):
+        text = (self._subject or "") + "\n" + self._body.decode(errors="ignore")
+        phishing = bool(KEYWORDS_RE.search(text))
+        header_value = f"phishing={'true' if phishing else 'false'}"
+        # dodaj header; Postfix će ga vidjeti nakon prihvata
+        self.addheader("Spam-analyse", header_value)
+        return Milter.ACCEPT
+
+def main():
+    Milter.factory = PhishingMilter
+    # ime, socket, timeout
+    Milter.runmilter("phishing-milter", SOCKET, timeout=30)
+
+if __name__ == "__main__":
+    main()
+
+```
+
+
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip setuptools wheel
+pip install --upgrade pip 
+pip install pymilter
+deactivate
+
+
+```
+sudo chown -R root:root /opt/phishing-milter
+sudo chmod 755 /opt/phishing-milter/phishing_milter.py
+sudo chmod -R 755 /opt/phishing-milter/venv
+```
+
+-`sudo nano /etc/systemd/system/phishing-milter.service`
+```
+[Unit]
+Description=Simple Phishing Detection Milter (inet)
+After=network.target
+
+[Service]
+Type=simple
+User=postfix
+Group=postfix
+# Pokrećemo Python iz venv-a da koristi instalirane pip pakete
+ExecStart=/opt/phishing-milter/venv/bin/python /opt/phishing-milter/phishing_milter.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```
+sudo systemctl daemon-reload
+sudo systemctl enable --now phishing-milter
+sudo systemctl status phishing-milter
+```
+
+
+- `sudo nano /etc/postfix/main.cf`:
+```
+smtpd_milters = local:opendkim/opendkim.sock, local:opendmarc/opendmarc.sock, inet:127.0.0.1:9999
+```
+
+sudo systemctl restart postfix
+
+OD KALI: `echo "HITNO promijeni password" | mail -s "HITNO" filip@mail-server.lab`
+
+U dolaznom mailu na Ubuntu se pojavljuje: `Spam-analyse: phishing=true`
