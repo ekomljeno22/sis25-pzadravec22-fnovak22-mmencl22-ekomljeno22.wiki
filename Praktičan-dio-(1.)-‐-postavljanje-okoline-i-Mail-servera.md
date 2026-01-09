@@ -1495,7 +1495,7 @@ Postavljanje lokalnog mail korisnika:
 Odabire se IMAP
 <p align="center">
  <a href="https://github.com/user-attachments/assets/a0129afc-f53a-4c9e-b86a-1dbc30e2748e?raw=true" target="_blank">
-  <img src="https://github.com/user-attachments/assets/a0129afc-f53a-4c9e-b86a-1dbc30e2748e" width="400"/>
+  <img src="https://github.com/user-attachments/assets/a0129afc-f53a-4c9e-b86a-1dbc30e2748e"/>
   <a/>
 <p/>
 
@@ -1510,7 +1510,7 @@ Istiniti mail (u Kali CLI): `echo "Pozdrav LP" | mail -s "Thunderbird Test" fili
 
 <p align="center">
  <a href="https://github.com/user-attachments/assets/b88b30fc-9cde-4518-9d73-e914301b33dd?raw=true" target="_blank">
-  <img src="https://github.com/user-attachments/assets/b88b30fc-9cde-4518-9d73-e914301b33dd" width="400"/>
+  <img src="https://github.com/user-attachments/assets/b88b30fc-9cde-4518-9d73-e914301b33dd"/>
   <a/>
 <p/>
 
