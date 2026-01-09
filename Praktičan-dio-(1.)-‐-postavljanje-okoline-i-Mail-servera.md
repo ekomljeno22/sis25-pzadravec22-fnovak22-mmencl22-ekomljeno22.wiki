@@ -1461,22 +1461,75 @@ Authentication-Results: OpenDMARC; dmarc=fail (p=quarantine dis=none) header.fro
 
 ## Dovecot
 
+Dovecot je:
+- IMAP/POP3 server koji omogućuje korisnicima pristup e-pošti spremljenoj na mail serveru  
+- zadužen za autentikaciju korisnika i upravljanje mailbox-ovima 
+
+Koristit će se thunderbird da se pokaže rad Dovecota.
+
+
+**Ubuntu**
+
+Instaliranje Dovecot-a:
+```
 sudo apt install dovecot-core dovecot-imapd dovecot-pop3d -y
 sudo systemctl enable dovecot
+````
+
+Instaliranje Thunderbird-a:
+ - `sudo apt install thunderbird`
+
+Pokretanje: `tunderbird` ili ikona lijevo u izborniku.
 
 
-sudo apt install thunderbird
 
 
-echo "Pozdrav LP" | mail -s "Thunderbird Test" filip@mail-server.lab
-echo "Pozdrav LP" | mail -s "Thunderbird Test" -r alice@mail-server.lab filip@mail-server.lab
+Postavljanje lokalnog mail korisnika:
+<p align="center">
+ <a href="https://github.com/user-attachments/assets/01908360-585b-43bb-a7da-a48c24a3e9aa?raw=true" target="_blank">
+  <img src="https://github.com/user-attachments/assets/01908360-585b-43bb-a7da-a48c24a3e9aa" width="400"/>
+  <a/>
+<p/>
 
-SLIKA DA VIDIMO KAKO OBA MAILA IDE U INBOX!!! TREBA TO FIXATI!!
+
+Odabire se IMAP
+<p align="center">
+ <a href="https://github.com/user-attachments/assets/a0129afc-f53a-4c9e-b86a-1dbc30e2748e?raw=true" target="_blank">
+  <img src="https://github.com/user-attachments/assets/a0129afc-f53a-4c9e-b86a-1dbc30e2748e" width="400"/>
+  <a/>
+<p/>
 
 
-<img width="493" height="267" alt="image" src="https://github.com/user-attachments/assets/01908360-585b-43bb-a7da-a48c24a3e9aa" />
+Razlika IMAP i POP3 je:
+- IMAP ostavlja poruke na serveru i sinkronizira ih između više uređaja  
+- POP3 preuzima poruke na klijent i obično ih briše sa servera  
+- IMAP je pogodniji za modernu upotrebu i mail klijente poput Thunderbird-a
 
-<img width="492" height="511" alt="image" src="https://github.com/user-attachments/assets/a0129afc-f53a-4c9e-b86a-1dbc30e2748e" />
+
+Istiniti mail (u Kali CLI): `echo "Pozdrav LP" | mail -s "Thunderbird Test" filip@mail-server.lab`
+
+<p align="center">
+ <a href="https://github.com/user-attachments/assets/b88b30fc-9cde-4518-9d73-e914301b33dd?raw=true" target="_blank">
+  <img src="https://github.com/user-attachments/assets/b88b30fc-9cde-4518-9d73-e914301b33dd" width="400"/>
+  <a/>
+<p/>
+
+
+Spoofani mail (u Kali CLI): `echo "Pozdrav LP" | mail -s "Thunderbird Test" -r alice@mail-server.lab filip@mail-server.lab`
+
+<p align="center">
+ <a href="https://github.com/user-attachments/assets/c9e4ce06-7695-4042-88f5-18995dddb417?raw=true" target="_blank">
+  <img src="https://github.com/user-attachments/assets/c9e4ce06-7695-4042-88f5-18995dddb417" width="400"/>
+  <a/>
+<p/>
+
+
+Vidi se kako su oba maila pristigla u Inbox makar je drugi mail imao neuspjele provjere (dmarc=fail).
+Stoga je ovdje potrebno načiniti neke izmjene da bi se povećala sigurnost mail servera.
+
+
+
+
 
 
 ## 4. IZVORI
@@ -1488,3 +1541,5 @@ SLIKA DA VIDIMO KAKO OBA MAILA IDE U INBOX!!! TREBA TO FIXATI!!
 - https://blog.matrixpost.net/set-up-dmarc-for-postfix-on-ubuntu/
 - https://www.linuxbabe.com/mail-server/create-dmarc-record
 - https://www.server-world.info/en/note?os=CentOS_Stream_9&p=dns&f=10
+- https://dovecot.org/
+- https://www.thunderbird.net/en-US/
