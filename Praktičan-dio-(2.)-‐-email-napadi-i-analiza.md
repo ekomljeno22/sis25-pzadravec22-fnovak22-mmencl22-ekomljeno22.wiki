@@ -292,6 +292,7 @@ JSON payload izgleda ovako:
 ```
 Poruka na serveru izgleda ovako:  
 
+```
 Return-Path: <kali@kali-mail.lab>
 X-Original-To: ubuntu@mail-server.lab
 Delivered-To: ubuntu@mail-server.lab
